@@ -1,0 +1,833 @@
+/* =========================================================
+   Runeterra, le guide – feuille de style commune aux 4 pages
+   Organisation : 1. Base  2. En-tête & menu  3. Sections
+   4. Composants réutilisables  5. Pied de page
+   6. Écrans moyens  7. Petits écrans (téléphones)
+   ========================================================= */
+
+
+/* ---------- 1. Base : réglages hérités par toute la page ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #0D1321;
+  color: #E8E4D8;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, Verdana, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  margin: 0 0 0.5em;
+  font-family: Cinzel, Georgia, serif;
+  line-height: 1.2;
+}
+
+h1 { font-size: 3.5rem; }
+h2 { font-size: 2.25rem; }
+h3 { font-size: 1.3rem; }
+
+p {
+  margin: 0 0 1em;
+  color: #A7AEBF;
+}
+
+a {
+  color: #D4AF5A;
+}
+
+a:hover {
+  color: #F0D58C;
+}
+
+/* Contour visible pour la navigation au clavier (accessibilité) */
+a:focus-visible,
+summary:focus-visible,
+#menu:focus-visible + label {
+  outline: 2px solid #F0D58C;
+  outline-offset: 3px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+
+/* ---------- 2. En-tête et menu de navigation ---------- */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 8vw;
+  border-bottom: 1px solid #2A3550;
+}
+
+.logo {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #D4AF5A;
+}
+
+header nav ul {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+header nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: #A7AEBF;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+header nav a:hover {
+  color: #E8E4D8;
+}
+
+/* Page en cours de consultation */
+header nav .actif {
+  color: #E8E4D8;
+  border-bottom: 2px solid #D4AF5A;
+}
+
+/* Case à cocher qui ouvre le menu sur téléphone : invisible mais utilisable au clavier */
+#menu {
+  position: absolute;
+  opacity: 0;
+}
+
+.bouton-menu {
+  display: none;
+}
+
+.bouton-acces {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 10;
+  padding: 0.7rem 1rem;
+  background-color: #151D2E;
+  border: 1px solid #D4AF5A;
+  border-radius: 6px;
+  color: #D4AF5A;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.bouton-acces:hover,
+.bouton-acces[aria-pressed="true"] {
+  background-color: #D4AF5A;
+  color: #0D1321;
+}
+
+.bouton-acces:focus-visible {
+  outline: 2px solid #F0D58C;
+  outline-offset: 3px;
+}
+
+/* ---------- 3. Sections de contenu ---------- */
+
+section {
+  padding: 5rem 8vw;
+}
+
+/* Section avec un fond légèrement différent pour rythmer la page */
+.bande {
+  background-color: #111A2B;
+  border-top: 1px solid #2A3550;
+  border-bottom: 1px solid #2A3550;
+}
+
+/* Petit texte doré au-dessus des titres */
+.surtitre {
+  margin-bottom: 0.75rem;
+  color: #D4AF5A;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.intro {
+  max-width: 45rem;
+  font-size: 1.15rem;
+}
+
+/* Section de titre en haut des pages : moins d'espace en dessous */
+.titre-page {
+  padding-bottom: 1rem;
+}
+
+/* Bloc texte + image côte à côte */
+.accroche {
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+}
+
+.accroche > div {
+  flex: 1;
+}
+
+.accroche > img {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 50%;
+  max-height: 30rem;
+  min-width: 0;
+  border-radius: 10px;
+}
+
+
+/* ---------- 4. Composants réutilisables ---------- */
+
+/* Boutons (liens mis en forme) */
+.bouton {
+  display: inline-block;
+  margin: 0.5rem 1rem 0 0;
+  padding: 0.9rem 1.75rem;
+  border: 1px solid #D4AF5A;
+  border-radius: 6px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.plein {
+  background-color: #D4AF5A;
+  color: #0D1321;
+}
+
+.plein:hover {
+  background-color: #F0D58C;
+  color: #0D1321;
+}
+
+/* Grilles : 3 colonnes par défaut, g2 / g4 / g5 pour changer le nombre */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+
+/* Cartes : les enfants reçoivent une marge sur les côtés, l'image prend toute la largeur */
+.carte {
+  padding: 1.25rem 0;
+  background-color: #151D2E;
+  border: 1px solid #2A3550;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.carte > * {
+  margin-left: 1.25rem;
+  margin-right: 1.25rem;
+}
+
+.carte > .photo {
+  margin: -1.25rem 0 1.25rem;
+}
+
+.carte p {
+  font-size: 0.95rem;
+}
+
+/* Image en haut des cartes : taille naturelle, mais hauteur limitée ;
+   au-delà, l'image est réduite pour tenir en entier (sans être coupée) */
+.photo {
+  width: 100%;
+  height: auto;
+  max-height: 20rem;
+  object-fit: contain;
+  background-color: #0D1321;
+}
+
+/* Petites cartes des nations : même hauteur pour toutes, image recadrée sans déformation */
+.compacte .photo {
+  height: 11rem;
+  object-fit: cover;
+}
+
+/* Étiquette TOP / JGL / MID… */
+/*.badge {
+  display: inline-block;
+  padding: 0.3rem 0.6rem;
+  background-color: #D4AF5A;
+  border-radius: 4px;
+  color: #0D1321;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}*/
+
+.dore {
+  color: #D4AF5A;
+}
+
+.petit {
+  color: #8F9AB3;
+  font-size: 0.85rem;
+}
+
+/* Texte dépliable « En savoir plus » des nations */
+summary {
+  color: #D4AF5A;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+details p {
+  margin-top: 0.5rem;
+}
+
+/* Cartes des nations : « En savoir plus » collé en bas de la carte */
+#liste-nations .carte {
+  display: flex;
+  flex-direction: column;
+}
+
+#liste-nations details {
+  margin-top: auto;
+}
+
+/* Liste numérotée des étapes du jeu */
+.etapes {
+  padding-left: 1.25rem;
+}
+
+.etapes li {
+  margin-bottom: 1.25rem;
+  padding-left: 0.5rem;
+}
+
+.etapes li::marker {
+  color: #D4AF5A;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: bold;
+}
+
+/* Cartes à pop-up (fichier popup.js) : seuls l'image et le titre restent visibles */
+.popup-prete .carte {
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.popup-prete .carte > :not(.photo):not(h3) {
+  display: none;
+}
+
+.popup-prete .carte > h3 {
+  margin-bottom: 0;
+}
+
+.popup-prete .carte:hover,
+.popup-prete .carte:focus-visible {
+  border-color: #D4AF5A;
+  transform: translateY(-4px);
+  outline: none;
+}
+
+/* Petites images centrées au-dessus du nom (cartes des rôles) */
+.carte > .photo.icone {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1rem;
+  object-fit: contain;
+  background-color: transparent;
+}
+
+/* La fenêtre pop-up */
+.popup {
+  width: min(40rem, 92vw);
+  max-height: 85vh;
+  padding: 0;
+  background-color: #151D2E;
+  border: 1px solid #D4AF5A;
+  border-radius: 10px;
+  color: #E8E4D8;
+}
+
+.popup::backdrop {
+  background-color: rgba(5, 8, 15, 0.8);
+}
+
+.popup .contenu {
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.popup .photo {
+  margin: -2rem -1.5rem 1.25rem;
+  width: calc(100% + 3rem);
+  max-width: none;
+  max-height: 22rem;
+}
+
+.popup .fermer {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  background-color: #0D1321;
+  border: 1px solid #D4AF5A;
+  border-radius: 50%;
+  color: #D4AF5A;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.popup .fermer:hover {
+  background-color: #D4AF5A;
+  color: #0D1321;
+}
+
+/* Sommaire de la page (liens vers les sections) */
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastilles a {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #2A3550;
+  border-radius: 2rem;
+  color: #E8E4D8;
+  text-decoration: none;
+}
+
+.pastilles a:hover {
+  border-color: #D4AF5A;
+}
+
+/* Chiffres clés (Worlds) */
+.chiffres {
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chiffres li {
+  flex: 1;
+  padding: 1rem;
+  border: 1px solid #2A3550;
+  border-radius: 8px;
+  color: #A7AEBF;
+  font-size: 0.85rem;
+}
+
+.chiffres strong {
+  display: block;
+  color: #D4AF5A;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.4rem;
+}
+
+/* Tableau comparatif */
+table {
+  width: 100%;
+  margin-top: 2rem;
+  border-collapse: collapse;
+  background-color: #151D2E;
+  border: 1px solid #2A3550;
+}
+
+caption {
+  margin-bottom: 1rem;
+  color: #A7AEBF;
+  text-align: left;
+}
+
+th, td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #2A3550;
+  text-align: left;
+}
+
+thead th {
+  color: #D4AF5A;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+td {
+  color: #A7AEBF;
+}
+
+/* Lien « haut de page » fixé dans le coin de l'écran */
+.haut {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.7rem 1rem;
+  background-color: #151D2E;
+  border: 1px solid #D4AF5A;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+
+/* ---------- 5. Pied de page ---------- */
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 2.5rem 8vw 5rem;
+  border-top: 1px solid #2A3550;
+}
+
+footer p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+
+/* ---------- 6. Écrans moyens (tablettes, petits ordinateurs) ---------- */
+
+@media (max-width: 1000px) {
+
+  .g4, .g5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .accroche {
+    gap: 2.5rem;
+  }
+
+  header nav ul {
+    gap: 1.25rem;
+  }
+}
+
+
+/* ---------- 7. Petits écrans (téléphones) ---------- */
+
+@media (max-width: 700px) {
+
+  h1 { font-size: 2.2rem; }
+  h2 { font-size: 1.6rem; }
+
+  section {
+    padding: 2.5rem 1.25rem;
+  }
+
+  header {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+  }
+
+  /* Le menu devient pliable : bouton visible, liens cachés tant que la case n'est pas cochée */
+  .bouton-menu {
+    display: block;
+    padding: 0.6rem 1rem;
+    border: 1px solid #2A3550;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  header nav {
+    display: none;
+    width: 100%;
+  }
+
+  #menu:checked ~ nav {
+    display: block;
+  }
+
+  header nav ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  header nav a {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #2A3550;
+  }
+
+  header nav .actif {
+    border-bottom-color: #2A3550;
+    color: #D4AF5A;
+  }
+
+  /* Les blocs côte à côte passent les uns sous les autres */
+  .accroche {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+
+  .grille,
+  .g2 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Petites cartes (nations, ligues) : 2 colonnes même sur téléphone */
+  .grille.compacte {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+ .accroche > img {
+    max-width: 100%;
+    max-height: 18rem;
+    align-self: center;
+  }
+
+  .photo {
+    max-height: 14rem;
+  }
+
+  .compacte .photo {
+    height: 6rem;
+  }
+
+  .bouton {
+    display: block;
+    margin: 0.75rem 0 0;
+    text-align: center;
+  }
+
+  .chiffres {
+    gap: 0.5rem;
+  }
+
+  .chiffres li {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .chiffres strong {
+    font-size: 1.1rem;
+  }
+
+  /* Tableau : cellules plus serrées pour éviter le défilement horizontal */
+  th, td {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  thead th {
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2rem 1.25rem 5rem;
+  }
+}
+
+
+/* Police, taille et espacements */
+html.accessible body {
+  background-color: #0B0B0B;
+  color: #FFFFFF;
+  font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+}
+
+/* Cinzel n'a que des majuscules : remplacée partout par la police lisible */
+html.accessible h1,
+html.accessible h2,
+html.accessible h3,
+html.accessible .logo,
+html.accessible .chiffres strong,
+html.accessible .etapes li::marker {
+  font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+html.accessible .logo,
+html.accessible .surtitre,
+html.accessible thead th {
+  text-transform: none;
+  letter-spacing: 0.05em;
+}
+
+html.accessible .surtitre,
+html.accessible thead th,
+html.accessible .carte p {
+  font-size: 1rem;
+}
+
+/* Lignes de texte pas trop longues */
+html.accessible main p {
+  max-width: 70ch;
+  margin-bottom: 1.2em;
+}
+
+/* Couleurs : texte presque blanc, doré plus clair */
+html.accessible p,
+html.accessible td,
+html.accessible caption,
+html.accessible header nav a,
+html.accessible .chiffres li {
+  color: #EDEDED;
+}
+
+html.accessible .petit {
+  color: #D6D6D6;
+  font-size: 0.95rem;
+}
+
+html.accessible a,
+html.accessible .dore,
+html.accessible .surtitre,
+html.accessible summary,
+html.accessible thead th,
+html.accessible .logo,
+html.accessible .chiffres strong,
+html.accessible .etapes li::marker {
+  color: #FFD966;
+}
+
+/* Liens soulignés (sauf boutons) */
+html.accessible main a:not(.bouton) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Page en cours dans le menu : couleur + trait épais */
+html.accessible header nav .actif {
+  color: #FFFFFF;
+  border-bottom: 3px solid #FFD966;
+}
+
+/* Fonds et bordures bien visibles */
+html.accessible header,
+html.accessible footer,
+html.accessible .bande {
+  border-color: #8C8C8C;
+}
+
+html.accessible .bande {
+  background-color: #161616;
+}
+
+html.accessible .carte,
+html.accessible table,
+html.accessible .chiffres li {
+  background-color: #1A1A1A;
+  border-color: #8C8C8C;
+}
+
+html.accessible th,
+html.accessible td {
+  border-color: #8C8C8C;
+}
+
+html.accessible .photo {
+  background-color: #0B0B0B;
+}
+
+/* Boutons */
+html.accessible .bouton,
+html.accessible .bouton-acces,
+html.accessible .haut {
+  border: 2px solid #FFD966;
+  color: #FFD966;
+}
+
+html.accessible .plein,
+html.accessible .bouton-acces[aria-pressed="true"] {
+  background-color: #FFD966;
+  color: #000000;
+}
+
+html.accessible .haut,
+html.accessible .bouton-acces {
+  background-color: #1A1A1A;
+}
+
+/* Fenêtre pop-up */
+html.accessible .popup {
+  background-color: #1A1A1A;
+  border: 2px solid #FFD966;
+  color: #FFFFFF;
+}
+
+html.accessible .popup .fermer {
+  border: 2px solid #FFD966;
+  color: #FFD966;
+}
+
+/* Contour de focus (navigation au clavier) plus épais */
+html.accessible :focus-visible {
+  outline: 3px solid #FFD966;
+  outline-offset: 3px;
+}
+
+/* Pas d'animations ni de défilement animé */
+html.accessible {
+  scroll-behavior: auto;
+}
+
+html.accessible * {
+  transition: none !important;
+}
+
+html.accessible .popup-prete .carte:hover,
+html.accessible .popup-prete .carte:focus-visible {
+  transform: none;
+}
+
+/* Même chose pour tout le monde si l'ordinateur demande moins d'animations */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}

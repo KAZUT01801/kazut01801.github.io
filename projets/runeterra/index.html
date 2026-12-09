@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accueil &amp; Nations</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Mode accessible : chargé ici (et pas en bas de page) pour s'appliquer avant l'affichage -->
+  <script src="accessibilite.js"></script>
+</head>
+<body>
+
+  <!-- En-tête : logo + menu de navigation (identique sur les 4 pages) -->
+  <header id="haut">
+    <a class="logo" href="index.html">Runeterra</a>
+    <input type="checkbox" id="menu">
+    <label for="menu" class="bouton-menu">☰ Menu</label>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html" class="actif" aria-current="page">Accueil &amp; Nations</a></li>
+        <li><a href="roles.html">Les Rôles</a></li>
+        <li><a href="types.html">Types de personnages</a></li>
+        <li><a href="esport.html">Esport &amp; Culture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Présentation de Runeterra -->
+    <section class="accroche">
+      <div>
+        <p class="surtitre">L'univers de League of Legends</p>
+        <h1>Bienvenue à Runeterra</h1>
+        <p class="intro">Runeterra est le monde dans lequel se déroulent les histoires de League of Legends. Royaumes rivaux, cités technologiques, déserts antiques et îles maudites : chaque région possède sa culture, sa magie, ses champions et son histoire.</p>
+        <a class="bouton plein" href="#nations">Découvrir les nations</a>
+        <a class="bouton" href="roles.html">Comprendre le jeu</a>
+      </div>
+      <img src="images/carte-runeterra.jpg" alt="Carte du monde de Runeterra et de ses régions : Freljord, Noxus, Demacia, Ionia, Piltover et Zaun, Bilgewater, Targon, Shurima et les Îles Obscures">
+    </section>
+
+    <!-- Les grandes idées du lore -->
+    <section class="bande">
+      <h2>Le monde de Runeterra</h2>
+      <div class="grille">
+        <article>
+          <h3 class="dore">Un monde de magie</h3>
+          <p>La magie traverse tout Runeterra, vénérée dans certaines régions, crainte ou interdite dans d'autres.</p>
+        </article>
+        <article>
+          <h3 class="dore">Des nations rivales</h3>
+          <p>Alliances, guerres et rivalités opposent les grandes régions et façonnent l'histoire du monde.</p>
+        </article>
+        <article>
+          <h3 class="dore">Des champions légendaires</h3>
+          <p>Chaque champion jouable est rattaché à une région, dont il est originaire et dont il porte plus ou moins les valeurs et les conflits.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Grille des nations : chaque case se déplie au clic -->
+    <section id="nations">
+      <h2>Les nations de Runeterra</h2>
+      <p>Cliquez sur « En savoir plus » pour découvrir l'histoire de chaque région.</p>
+      <!-- Les cartes des nations sont créées par le script en bas de page -->
+      <div class="grille g4 compacte" id="liste-nations"></div>
+      <noscript><p>Activez JavaScript pour afficher la liste des nations.</p></noscript>
+    </section>
+
+  </main>
+
+  <!-- Pied de page (identique sur les 4 pages) -->
+  <footer>
+    <p class="logo">Runeterra</p>
+    <p>Projet étudiant réalisé dans le cadre du cours « PW 1 Introduction à l'IA et au développement Web » – Master G2M, Université Paris 8 – LALLEMENT Quentin</p>
+    <p>Site non officiel, sans but commercial. Ce projet a été créé dans le cadre de la politique « Legal Jibber Jabber » de Riot Games, à partir d'éléments appartenant à Riot Games. Riot Games ne soutient ni ne sponsorise ce projet.</p>
+    <p>League of Legends, Runeterra, Arcane et tous les éléments associés (noms, personnages, illustrations) sont la propriété de Riot Games, Inc. Tous droits réservés à Riot Games.</p>
+    <p><a href="../../index.html#projets">← Retour au portfolio de Quentin Lallement</a></p>
+  </footer>
+  <a class="haut" href="#haut">↑ Haut de page</a>
+
+  <!-- Script : construit les 12 cartes des nations à partir d'un tableau -->
+  <script>
+    // Chaque nation : [nom, résumé, histoire, nom du fichier image]
+    const nations = [
+      ['Demacia', "Royaume fier et chevaleresque, qui se méfie de la magie.", "Protégée par des murailles de pétricite, une pierre qui absorbe la magie, Demacia valorise la justice, l'honneur et le devoir.", 'demacia'],
+      ['Noxus', "Empire conquérant où la force et l'ambition priment.", "Ouvert à tous ceux qui prouvent leur force et leur valeur, l'empire étend son territoire par la conquête.", 'noxus'],
+      ['Ionia', "Terre spirituelle en quête d'harmonie avec la nature.", "Archipel aux terres magiques, Ionia a été marquée par l'invasion noxienne, qui a divisé ses habitants.", 'ionia'],
+      ['Freljord', "Terres glacées où s'affrontent des tribus rivales.", "Dans ce climat rude, les tribus menées par Ashe, Sejuani et Lissandra se disputent l'avenir de la région.", 'freljord'],
+      ['Piltover', "Cité du progrès, berceau de la technologie hextech.", "Grâce à l'hextech, qui allie magie et technologie, la cité prospère par l'invention et le commerce.", 'piltover'],
+      ['Zaun', "Ville souterraine sous Piltover, entre chimie et pollution.", "Ses habitants vivent entre inventions chimiques, brouillard toxique et tensions avec la cité d'en haut.", 'zaun'],
+      ['Shurima', "Empire du désert, autrefois tombé, aujourd'hui ressuscité.", "Cette ancienne civilisation renaît avec le retour de son empereur, Azir.", 'shurima'],
+      ['Targon', "Montagne sacrée, liée aux puissances célestes.", "Ceux qui atteignent son sommet peuvent devenir les hôtes d'Aspects, des êtres venus des étoiles.", 'targon'],
+      ['Bilgewater', "Cité portuaire de pirates et de contrebandiers.", "Chasseurs de monstres marins et marchands peu scrupuleux s'y côtoient dans une ville sans lois.", 'bilgewater'],
+      ['Îles Obscures', "Archipel maudit, envahi par la Brume Noire.", "Autrefois lumineuses, ces îles ont été transformées par la Ruine, un cataclysme magique.", 'iles-obscures'],
+      ['Ixtal', "Jungle isolée, maîtrisée par des mages élémentaires.", "Longtemps cachée du reste du monde, cette nation maîtrise la magie des éléments.", 'ixtal'],
+      ['Le Néant', "Force dévorante venue d'au-delà de la réalité.", "Des créatures venues de ce vide cherchent à consumer Runeterra.", 'neant']
+    ];
+
+    // Fonction qui renvoie le code HTML d'une carte
+    function carteNation(nom, resume, histoire, image) {
+      return `
+        <article class="carte">
+          <img class="photo" src="images/${image}.jpg" alt="Paysage de la région de ${nom}">
+          <h3>${nom}</h3>
+          <p>${resume}</p>
+          <details><summary>En savoir plus</summary><p>${histoire}</p></details>
+        </article>`;
+    }
+
+    // Boucle sur le tableau pour assembler toutes les cartes
+    let html = '';
+    for (const nation of nations) {
+      html += carteNation(...nation);
+    }
+
+    // Seule ligne hors du cours : insérer les cartes dans la page (DOM)
+    document.getElementById('liste-nations').innerHTML = html;
+
+    console.log(`${nations.length} nations affichées.`);
+  </script>
+
+</body>
+</html>

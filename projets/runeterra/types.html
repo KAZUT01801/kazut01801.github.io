@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Types de personnages</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Mode accessible : chargé ici (et pas en bas de page) pour s'appliquer avant l'affichage -->
+  <script src="accessibilite.js"></script>
+</head>
+<body>
+
+  <header id="haut">
+    <a class="logo" href="index.html">Runeterra</a>
+    <input type="checkbox" id="menu">
+    <label for="menu" class="bouton-menu">☰ Menu</label>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html">Accueil &amp; Nations</a></li>
+        <li><a href="roles.html">Les Rôles</a></li>
+        <li><a href="types.html" class="actif" aria-current="page">Types de personnages</a></li>
+        <li><a href="esport.html">Esport &amp; Culture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="titre-page">
+      <p class="surtitre">Les champions</p>
+      <h1>Les types de personnages</h1>
+      <p class="intro">Plus de 160 champions sont regroupés en grandes classes selon leur façon de combattre. Connaître ces familles aide à composer une équipe équilibrée.</p>
+      <!-- Sommaire : liens vers chaque classe de la page -->
+      <nav aria-label="Sommaire des classes">
+        <ul class="pastilles">
+          <li><a href="#controleurs">Contrôleurs</a></li>
+          <li><a href="#combattants">Combattants</a></li>
+          <li><a href="#mages">Mages</a></li>
+          <li><a href="#tireurs">Tireurs</a></li>
+          <li><a href="#assassins">Assassins</a></li>
+          <li><a href="#tanks">Tanks</a></li>
+          <li><a href="#specialistes">Spécialistes</a></li>
+          <li><a href="#comparatif">Comparatif</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <!-- Les 7 classes de champions -->
+    <section>
+      <div class="grille g3">
+        <article class="carte" id="controleurs">
+          <img class="photo" src="images/controleur.jpg" alt="Championne contrôleuse entourée de tentacules, au milieu d'une mer déchaînée">
+          <h2>Contrôleurs</h2>
+          <p>Ils soutiennent leurs alliés et gênent les ennemis grâce à des soins, des boucliers et des effets de contrôle.</p>
+          <p class="dore">Exemples : Janna, Lulu, Thresh, Nami, Milio</p>
+          <p class="petit"><strong>Forces :</strong> protègent toute l'équipe<br><strong>Faiblesses :</strong> peu de dégâts seuls</p>
+        </article>
+        <article class="carte" id="combattants">
+          <img class="photo" src="images/combattant.jpg" alt="Darius, champion combattant, en armure noire sur un champ de bataille">
+          <h2>Combattants</h2>
+          <p>Guerriers de mêlée polyvalents, ils mêlent dégâts et résistance pour tenir les combats prolongés.</p>
+          <p class="dore">Exemples : Darius, Garen, Irelia, Volibear, Ambessa</p>
+          <p class="petit"><strong>Forces :</strong> solides au corps à corps<br><strong>Faiblesses :</strong> vulnérables à distance</p>
+        </article>
+        <article class="carte" id="mages">
+          <img class="photo" src="images/mage.jpg" alt="Lux, championne mage, faisant briller une sphère de lumière">
+          <h2>Mages</h2>
+          <p>Lanceurs de sorts qui infligent de lourds dégâts magiques, souvent sur une zone entière.</p>
+          <p class="dore">Exemples : Lux, Annie, Ahri, LeBlanc, Viktor</p>
+          <p class="petit"><strong>Forces :</strong> gros dégâts de zone<br><strong>Faiblesses :</strong> fragiles, peu mobiles</p>
+        </article>
+        <article class="carte" id="tireurs">
+          <img class="photo" src="images/tireur.jpg" alt="Championne tireuse aux longs cheveux noirs et rouges, armée de deux armes dorées">
+          <h2>Tireurs</h2>
+          <p>Attaquants à distance qui infligent des dégâts constants et deviennent redoutables en fin de partie.</p>
+          <p class="dore">Exemples : Jinx, Caitlyn, Ezreal, Miss Fortune, Aphelios</p>
+          <p class="petit"><strong>Forces :</strong>gros dégâts continus à distance<br><strong>Faiblesses :</strong> très fragiles</p>
+        </article>
+        <article class="carte" id="assassins">
+          <img class="photo" src="images/assassin.jpg" alt="Nocturne, champion assassin, surgissant de l'ombre avec ses lames">
+          <h2>Assassins</h2>
+          <p>Rapides et furtifs, ils surgissent pour éliminer une cible isolée avant de disparaître.</p>
+          <p class="dore">Exemples : Zed, Akali, Talon, Ekko, Katarina</p>
+          <p class="petit"><strong>Forces :</strong> éliminations éclair<br><strong>Faiblesses :</strong> faibles en combat long</p>
+        </article>
+        <article class="carte" id="tanks">
+          <img class="photo" src="images/tank.jpg" alt="Malphite, champion tank fait de roche, chargeant des soldats">
+          <h2>Tanks</h2>
+          <p>Très résistants, ils encaissent les dégâts, protègent leurs alliés et lancent les combats d'équipe.</p>
+          <p class="dore">Exemples : Malphite, Leona, Sion, Dr Mundo, Galio</p>
+          <p class="petit"><strong>Forces :</strong> encaissent énormément<br><strong>Faiblesses :</strong> dégâts limités</p>
+        </article>
+        <article class="carte" id="specialistes">
+          <img class="photo" src="images/specialiste.jpg" alt="Azir, champion spécialiste, empereur de Shurima en armure dorée">
+          <h2>Spécialistes</h2>
+          <p>Champions inclassables aux mécaniques uniques : pièges, invocations, poisons… Ils demandent un style de jeu à part.</p>
+          <p class="dore">Exemples : Teemo, Azir, Singed, Nidalee, Gnar</p>
+          <p class="petit"><strong>Forces :</strong> surprennent l'adversaire<br><strong>Faiblesses :</strong> difficiles à maîtriser</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tableau comparatif -->
+    <section class="bande" id="comparatif">
+      <h2>Comparatif rapide</h2>
+      <table>
+        <caption>Portée, résistance et rôle de chaque classe de champions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Classe</th>
+            <th scope="col">Portée</th>
+            <th scope="col">Résistance</th>
+            <th scope="col">Rôle dans l'équipe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Contrôleurs</th><td>Moyenne</td><td>Faible</td><td>Soigner, protéger, contrôler</td></tr>
+          <tr><th scope="row">Combattants</th><td>Courte</td><td>Moyenne</td><td>Dégâts soutenus en mêlée</td></tr>
+          <tr><th scope="row">Mages</th><td>Moyenne à longue</td><td>Faible</td><td>Dégâts magiques de zone</td></tr>
+          <tr><th scope="row">Tireurs</th><td>Longue</td><td>Faible</td><td>Dégâts constants à distance</td></tr>
+          <tr><th scope="row">Assassins</th><td>Courte</td><td>Faible</td><td>Éliminer les cibles fragiles</td></tr>
+          <tr><th scope="row">Tanks</th><td>Courte</td><td>Élevée</td><td>Engager et encaisser</td></tr>
+          <tr><th scope="row">Spécialistes</th><td>Variable</td><td>Variable</td><td>Style de jeu unique</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="logo">Runeterra</p>
+    <p>Projet étudiant réalisé dans le cadre du cours « PW 1 Introduction à l'IA et au développement Web » – Master G2M, Université Paris 8 – LALLEMENT Quentin</p>
+    <p>Site non officiel, sans but commercial. Ce projet a été créé dans le cadre de la politique « Legal Jibber Jabber » de Riot Games, à partir d'éléments appartenant à Riot Games. Riot Games ne soutient ni ne sponsorise ce projet.</p>
+    <p>League of Legends, Runeterra, Arcane et tous les éléments associés (noms, personnages, illustrations) sont la propriété de Riot Games, Inc. Tous droits réservés à Riot Games.</p>
+    <p><a href="../../index.html#projets">← Retour au portfolio de Quentin Lallement</a></p>
+  </footer>
+  <a class="haut" href="#haut">↑ Haut de page</a>
+
+</body>
+</html>

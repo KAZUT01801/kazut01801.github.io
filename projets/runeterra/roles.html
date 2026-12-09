@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les Rôles</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Mode accessible : chargé ici (et pas en bas de page) pour s'appliquer avant l'affichage -->
+  <script src="accessibilite.js"></script>
+</head>
+<body>
+
+  <header id="haut">
+    <a class="logo" href="index.html">Runeterra</a>
+    <input type="checkbox" id="menu">
+    <label for="menu" class="bouton-menu">☰ Menu</label>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html">Accueil &amp; Nations</a></li>
+        <li><a href="roles.html" class="actif" aria-current="page">Les Rôles</a></li>
+        <li><a href="types.html">Types de personnages</a></li>
+        <li><a href="esport.html">Esport &amp; Culture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="titre-page">
+      <p class="surtitre">Gameplay</p>
+      <h1>Les Rôles</h1>
+      <p class="intro">Une partie de League of Legends oppose deux équipes de cinq joueurs. Chaque joueur occupe un poste précis sur la carte, et c'est la complémentarité des cinq rôles qui mène à la victoire.</p>
+    </section>
+
+    <!-- Le déroulement d'une partie en 3 étapes -->
+    <section class="accroche">
+      <img src="images/faille-invocateur.jpg" alt="Vue du dessus de la Faille de l'invocateur : les deux bases, les trois voies et la jungle entre elles">
+      <div>
+        <h2>Le principe du 5 contre 5</h2>
+        <ol class="etapes">
+          <li><h3>Choisir son champion</h3><p>Chaque joueur sélectionne un champion adapté à son poste et à la composition de l'équipe allié comme de l'équipe ennemie.</p></li>
+          <li><h3>Gagner en puissance</h3><p>En éliminant sbires, monstres et adversaires, on récolte de l'or et de l'expérience pour acheter des objets et monter de niveau.</p></li>
+          <li><h3>Détruire le Nexus</h3><p>Il faut abattre les tourelles et les inhibiteurs ennemis, puis détruire le Nexus adverse pour gagner.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Les 5 postes -->
+    <section class="bande">
+      <h2>Les 5 postes</h2>
+       <!--<p>Un rôle, une mission : voici qui fait quoi dans une équipe.</p> -->
+      <div class="grille g5 avec-popup">
+        
+          <!--<span class="badge">TOP</span>-->
+          <article class="carte">
+           <img class="photo pas-popup icone" src="images/top.png" alt="Icône du poste Top">
+          <h3>Top</h3>
+          <p class="dore">Voie du haut</p>
+          <p>Le joueur du top occupe seul la voie du haut, loin du reste de son équipe, face à un adversaire lui aussi seul. La phase de voie ressemble donc à un duel quasi permanent. <br>
+           <br> On y retrouve surtout des combattants et des tanks, capables d'encaisser beaucoup de dégâts et de remporter les affrontements en un contre un : Garen, Darius, Malphite ou Sett sont de bons exemples pour débuter.<br>
+           <br> La qualité principale d'un bon joueur du top est l'autonomie. L'aide de l'équipe arrive rarement jusqu'à lui : il doit donc savoir gérer sa vague de sbires, rester prudent lorsque le jungler adverse rôde et utiliser le sort Téléportation pour rejoindre les combats ailleurs sur la carte. En fin de partie, deux options s'offrent à lui : servir de première ligne solide qui lance les combats, ou pousser seul une voie (le « split push ») pour obliger l'adversaire à réagir.</p>
+          <p class="petit">Classes : combattants, tanks</p>
+        </article>
+        
+          <!-- <span class="badge">JGL</span> -->
+           <article class="carte">
+          <img class="photo pas-popup icone" src="images/jungle.png" alt="Icône du poste Jungle">
+          <h3>Jungle</h3>
+          <p class="dore">Entre les voies</p>
+          <p>Le jungler n'a pas de voie attitrée. Il gagne de l'or et de l'expérience en éliminant les monstres neutres de la jungle, et surtout il circule entre les voies pour aider ses coéquipiers : c'est ce que l'on appelle un « gank ».<br>
+           <br> C'est aussi lui qui s'occupe des grands objectifs neutres, comme les dragons, les larves du Néant et le Baron Nashor, grâce au sort Châtiment.<br>
+           <br> Il s'agit du rôle qui demande la meilleure lecture du jeu : il faut deviner où se trouve le jungler adverse, repérer la voie la plus facile à aider et choisir le bon moment pour prendre un objectif. Warwick, Amumu ou Vi sont des choix simples et efficaces pour apprendre.<br>
+          <br>Conseil : un jungler qui enchaîne efficacement ses camps sans perdre de temps fait souvent plus la différence qu'un jungler qui multiplie les ganks au hasard.</p>
+          <p class="petit">Classes : combattants, assassins, tanks</p>
+        </article>
+        
+         <!-- <span class="badge">MID</span> -->
+          <article class="carte">
+           <img class="photo pas-popup icone" src="images/mid.png" alt="Icône du poste Mid">
+          <h3>Mid</h3>
+          <p class="dore">Voie du milieu</p>
+          <p>La voie du milieu est la plus courte de la carte. Le joueur du mid peut donc rapidement se déplacer pour aider le haut ou le bas : on parle de « roam ».<br>
+            <br>Ce poste accueille généralement des mages et des assassins capables d'infliger de gros dégâts en très peu de temps, comme Annie, Lux, Ahri ou Zed.<br>
+             <br> C'est un rôle exigeant sur le plan mécanique : il faut esquiver les sorts adverses, placer correctement les siens et punir chaque erreur de l'adversaire. Un bon joueur du mid surveille aussi la mini-carte en permanence. Lorsque son adversaire disparaît, il prévient son équipe, et lorsque sa vague de sbires est poussée, il en profite pour aller aider ailleurs.</p>
+          <p class="petit">Classes : mages, assassins</p>
+        </article>
+        
+         <!-- <span class="badge">ADC</span> -->
+          <article class="carte">
+           <img class="photo pas-popup icone" src="images/adc.png" alt="Icône du poste ADC">
+          <h3>ADC</h3>
+          <p class="dore">Voie du bas</p>
+          <p>L'ADC (pour Attack Damage Carry, aussi appelé « tireur » ou « marksman ») joue dans la voie du bas, accompagné de son support. Il s'agit d'un champion à distance, très fragile en début de partie, mais qui devient la principale source de dégâts de l'équipe une fois bien équipé. Miss Fortune, Ashe, Caitlyn et Jinx sont d'excellents points de départ.<br>
+             <br> La priorité de l'ADC est de bien « farmer », c'est-à-dire de porter le dernier coup aux sbires pour récupérer leur or. En combat d'équipe, la règle d'or est simple : rester en vie. L'ADC attaque les ennemis à sa portée sans se jeter dans la mêlée, car un tireur mort n'inflige plus aucun dégât.</p>
+          <p class="petit">Classes : tireurs</p>
+        </article>
+       
+         <!-- <span class="badge">SUP</span> -->
+          <article class="carte">
+           <img class="photo pas-popup icone" src="images/sup.png" alt="Icône du poste Support">
+          <h3>Support</h3>
+          <p class="dore">Voie du bas</p>
+          <p>Le support accompagne l'ADC dans la voie du bas. Il ne récupère pas l'or des sbires : son objet de départ lui permet d'en gagner autrement.<br>
+              Son rôle consiste à protéger l'ADC, à lancer les combats ou au contraire à les désamorcer, et surtout à poser des balises de vision (les « wards ») un peu partout sur la carte.<br>
+             <br> On distingue deux grands styles de supports :<br>
+              • les engageurs, qui vont chercher l'affrontement, comme Leona, Nautilus ou Thresh ;<br>
+              • les enchanteurs, qui soignent et protègent leurs alliés, comme Lulu, Soraka ou Janna.<br>
+             <br> Ce rôle est souvent sous-estimé par les débutants. Pourtant, un bon support contrôle la vision, et celui qui contrôle la vision contrôle bien souvent la partie.</p>
+          <p class="petit">Classes : contrôleurs, tanks, mages</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Et les champions dans tout ça ?</h2>
+      <p>Découvrez les grandes familles de personnages et leur style de jeu.</p>
+      <a class="bouton plein" href="types.html">Voir les types de personnages</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="logo">Runeterra</p>
+    <p>Projet étudiant réalisé dans le cadre du cours « PW 1 Introduction à l'IA et au développement Web » – Master G2M, Université Paris 8 – LALLEMENT Quentin</p>
+    <p>Site non officiel, sans but commercial. Ce projet a été créé dans le cadre de la politique « Legal Jibber Jabber » de Riot Games, à partir d'éléments appartenant à Riot Games. Riot Games ne soutient ni ne sponsorise ce projet.</p>
+    <p>League of Legends, Runeterra, Arcane et tous les éléments associés (noms, personnages, illustrations) sont la propriété de Riot Games, Inc. Tous droits réservés à Riot Games.</p>
+    <p><a href="../../index.html#projets">← Retour au portfolio de Quentin Lallement</a></p>
+  </footer>
+  <a class="haut" href="#haut">↑ Haut de page</a>
+
+  <!-- Script : affiche le texte des cartes dans une fenêtre pop-up au clic -->
+  <script src="popup.js"></script>
+
+</body>
+</html>

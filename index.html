@@ -1,5 +1,662 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Quentin Lallement</title></head>
-<body><h1>Quentin Lallement</h1><p>Géomaticien en formation – site en construction.</p></body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quentin Lallement · Géomatique &amp; SIG</title>
+  <meta name="description" content="Portfolio de Quentin Lallement, étudiant en Master Géomatique (G2M) à l'Université Paris 8 et alternant SIG à Versailles Grand Parc.">
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet (carte interactive) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+  <style>
+    /* =========================================================
+       PALETTE : modifie ici pour changer toutes les couleurs
+       ========================================================= */
+    :root {
+      --bg: #0e1020;           /* fond de page */
+      --surface: #151829;      /* fond des blocs */
+      --surface-2: #1b1f35;    /* fond secondaire (survol, encarts) */
+      --border: #262b46;       /* bordures discrètes */
+      --border-strong: #3b4168;/* bordures au survol */
+
+      --accent: #a99cf0;       /* lavande (couleur principale) */
+      --accent-2: #8fb2ee;     /* bleu pastel (couleur secondaire) */
+      --accent-soft: rgba(169, 156, 240, 0.12);
+
+      --text: #e8eaf4;
+      --text-soft: #b0b5cc;
+      --muted: #7f86a3;
+
+      --radius: 10px;
+      --serif: "Source Serif 4", Georgia, serif;
+      --sans: "Inter", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body { font-family: var(--sans); color: var(--text); background: var(--bg); line-height: 1.7; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-2); text-decoration: none; transition: color .2s; }
+    a:hover { color: var(--accent); }
+    h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+    h3 { font-family: var(--sans); font-weight: 600; letter-spacing: -.005em; }
+
+    .container { width: min(1080px, 90%); margin: 0 auto; }
+    section { padding: 96px 0 24px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; transition: border-color .2s; }
+    .card.hover:hover { border-color: var(--border-strong); }
+
+    /* ---------- Titres de section ---------- */
+    .section-head { margin-bottom: 36px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .section-head .eyebrow { display: block; font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .section-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.15rem); color: var(--text); }
+    .section-head p { color: var(--text-soft); margin-top: 8px; max-width: 640px; }
+
+    /* ---------- Navigation ---------- */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(14,16,32,.94); border-bottom: 1px solid var(--border); }
+    nav .container { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+    .logo { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; font-size: .98rem; }
+    .logo:hover { color: var(--text); }
+    .logo .mono { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--accent); color: var(--bg); font-size: .74rem; font-weight: 700; letter-spacing: .02em; }
+    nav ul { list-style: none; display: flex; gap: 2px; align-items: center; }
+    nav ul a { display: block; padding: 7px 12px; color: var(--text-soft); font-size: .88rem; font-weight: 500; border-radius: 6px; }
+    nav ul a:hover, nav ul a.active { color: var(--text); background: var(--surface-2); }
+    .burger { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+    /* ---------- Boutons & étiquettes ---------- */
+    .btn { display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border-radius: 7px; font-weight: 600; font-size: .9rem; transition: background .2s, border-color .2s, color .2s; }
+    .btn svg { width: 17px; height: 17px; }
+    .btn.primary { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); }
+    .btn.primary:hover { background: #bcb2f5; color: var(--bg); }
+    .btn.outline { border: 1px solid var(--border-strong); color: var(--text); }
+    .btn.outline:hover { background: var(--surface-2); border-color: var(--accent); color: var(--text); }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 4px; color: var(--text-soft); background: var(--surface-2); border: 1px solid var(--border); }
+
+    /* ---------- Accueil ---------- */
+    #accueil { min-height: 92vh; display: flex; align-items: center; padding-top: 110px; padding-bottom: 40px; }
+    .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: center; }
+    .hero .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: .76rem; }
+    .hero h1 { font-size: clamp(2.6rem, 5.6vw, 3.6rem); line-height: 1.08; margin: 14px 0 12px; color: var(--text); }
+    .hero .role { font-size: 1.12rem; color: var(--accent-2); font-weight: 500; margin-bottom: 18px; }
+    .hero .lead { color: var(--text-soft); max-width: 540px; margin-bottom: 24px; }
+    .hero .tags { margin-bottom: 30px; }
+    .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .summary { padding: 0; overflow: hidden; }
+    .summary .head { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .summary .avatar { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent); font-weight: 700; font-size: 1rem; }
+    .summary .head b { display: block; font-size: .98rem; }
+    .summary .head small { color: var(--muted); font-size: .82rem; }
+    .summary .fact, .summary .status { margin-left: 26px; margin-right: 26px; }
+    .fact { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 13px 0; font-size: .9rem; border-bottom: 1px solid var(--border); }
+    .fact span:first-child { color: var(--muted); font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding-top: 3px; }
+    .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 22px; font-size: .84rem; color: var(--text-soft); }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fd3a8; }
+
+    /* ---------- Compétences ---------- */
+    .skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .icon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 18px; background: var(--accent-soft); }
+    .icon svg { width: 20px; height: 20px; stroke: var(--accent); }
+    .skill h3 { font-size: 1rem; margin-bottom: 8px; }
+    .skill p { font-size: .88rem; color: var(--text-soft); margin-bottom: 16px; }
+    .skill .tools { font-size: .78rem; font-weight: 600; color: var(--accent-2); padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* ---------- Parcours ---------- */
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filters button { font-family: inherit; font-size: .84rem; font-weight: 500; padding: 7px 14px; border-radius: 6px; cursor: pointer; color: var(--text-soft); background: transparent; border: 1px solid var(--border); transition: .2s; }
+    .filters button:hover { color: var(--text); border-color: var(--border-strong); }
+    .filters button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+    .timeline { position: relative; }
+    .timeline::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: var(--border-strong); }
+    .entry { position: relative; padding-left: 34px; margin-bottom: 14px; }
+    .entry.hidden { display: none; }
+    .entry::before { content: ""; position: absolute; left: 0; top: 28px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border-strong); }
+    .entry.current::before { background: var(--accent); border-color: var(--accent); }
+    .entry .card { padding: 20px 24px; }
+    .entry-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .badges { display: flex; gap: 6px; }
+    .badge { font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; letter-spacing: .03em; text-transform: uppercase; }
+    .badge.formation { background: var(--accent-soft); color: var(--accent); }
+    .badge.alternance { background: rgba(143,178,238,.13); color: var(--accent-2); }
+    .badge.experience { background: var(--surface-2); color: var(--text-soft); }
+    .badge.now { background: rgba(127,211,168,.14); color: #7fd3a8; }
+    .date { font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .entry h3 { font-size: 1.02rem; }
+    .entry .place { font-size: .87rem; color: var(--accent-2); margin: 2px 0 10px; }
+    .entry ul { list-style: none; }
+    .entry li { position: relative; padding-left: 14px; font-size: .9rem; color: var(--text-soft); margin-bottom: 4px; }
+    .entry li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+
+    /* ---------- Projets ---------- */
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .project { display: flex; flex-direction: column; }
+    .project-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .project-top .icon { margin: 0; }
+    .context { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; text-align: right; line-height: 1.5; }
+    .context b { display: block; color: var(--accent); font-weight: 600; }
+    .project h3 { font-size: 1.06rem; margin-bottom: 10px; }
+    .project p { font-size: .9rem; color: var(--text-soft); margin-bottom: 18px; flex: 1; }
+
+    .project-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center; }
+    .project-body { display: flex; flex-direction: column; }
+    .project-link { align-self: flex-start; margin-top: 18px; }
+    .legal { font-size: .74rem !important; color: var(--muted) !important; margin: 18px 0 0 !important; flex: none !important; line-height: 1.55; padding-top: 14px; border-top: 1px solid var(--border); }
+
+    /* Aperçu cliquable du site (fenêtre de navigateur) */
+    .preview { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b0d18; box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: border-color .25s, transform .25s; }
+    .preview:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .browser-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .browser-bar em { margin-left: 10px; flex: 1; font-style: normal; font-size: .7rem; color: var(--muted); background: var(--bg); border-radius: 4px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: filter .25s; }
+    .preview-cta { position: absolute; left: 50%; top: calc(50% + 15px); transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 7px; background: var(--accent); color: var(--bg); font-weight: 600; font-size: .9rem; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+    .preview:hover img, .preview:focus-visible img { filter: brightness(.45); }
+    .preview:hover .preview-cta, .preview:focus-visible .preview-cta { opacity: 1; }
+    @media (hover: none) { .preview-cta { opacity: 1; top: auto; bottom: 14px; transform: translateX(-50%); } }
+
+    /* ---------- Carte ---------- */
+    .map-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; }
+    .map-card { padding: 0; overflow: hidden; display: flex; }
+    #map { flex: 1; min-height: 460px; width: 100%; background: #12152a; }
+    .leaflet-container { font-family: var(--sans); background: #12152a; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-2); color: var(--text); border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: none; }
+    .leaflet-popup-content { margin: 12px 16px; font-size: .86rem; }
+    .leaflet-popup-content b { color: var(--accent); }
+    .leaflet-tooltip.dept { background: var(--bg); color: var(--text-soft); border: 1px solid var(--border-strong); box-shadow: none; font-size: .76rem; }
+    .leaflet-tooltip.dept::before { display: none; }
+    .leaflet-control-attribution { background: rgba(14,16,32,.85) !important; color: var(--muted) !important; font-size: .66rem; }
+    .leaflet-control-attribution a { color: var(--accent-2) !important; }
+    .leaflet-bar a { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .leaflet-bar a:hover { background: var(--border); color: var(--text); }
+    .pin { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-2); border: 2px solid #fff; }
+    .pin.now { background: var(--accent); }
+    .places h3 { font-size: .98rem; margin-bottom: 6px; }
+    .places .legend { display: flex; gap: 16px; font-size: .78rem; color: var(--muted); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .places .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .places .legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); }
+    .places .legend i.now { background: var(--accent); }
+    .place-item { display: flex; gap: 12px; padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background .2s; }
+    .place-item:hover { background: var(--surface-2); }
+    .place-item .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; background: var(--accent-2); }
+    .place-item.now .dot { background: var(--accent); }
+    .place-item b { display: block; font-size: .9rem; font-weight: 600; }
+    .place-item small { color: var(--muted); font-size: .8rem; }
+
+    /* ---------- Langues, outils, intérêts ---------- */
+    .extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .extras h3 { font-size: .98rem; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .89rem; }
+    .row:last-child { border: none; }
+    .row span:last-child { color: var(--muted); text-align: right; }
+    .interest { margin-bottom: 12px; }
+    .interest b { display: block; font-size: .9rem; font-weight: 600; color: var(--text); }
+    .interest p { font-size: .85rem; color: var(--text-soft); }
+
+    /* ---------- Pied de page ---------- */
+    footer { margin-top: 80px; padding: 44px 0 40px; border-top: 1px solid var(--border); }
+    footer .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    footer .btn { margin: 0; }
+    footer small { color: var(--muted); font-size: .82rem; }
+
+    /* ---------- Apparition au défilement ---------- */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .hero, .map-layout, .project-wide { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: repeat(2, 1fr); }
+      .extras { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      nav ul { display: none; position: absolute; top: 62px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--bg); padding: 10px 5%; border-bottom: 1px solid var(--border); }
+      nav ul.open { display: flex; }
+      .burger { display: block; }
+      .skills, .projects, .extras { grid-template-columns: 1fr; }
+      .fact { grid-template-columns: 1fr; gap: 0; }
+      #map { min-height: 360px; }
+      section { padding-top: 80px; }
+      .card { padding: 22px; }
+      footer .container { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav>
+    <div class="container">
+      <a href="#accueil" class="logo"><span class="mono">QL</span>Quentin Lallement</a>
+      <button class="burger" aria-label="Menu" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
+      <ul>
+        <li><a href="#accueil">Profil</a></li>
+        <li><a href="#competences">Compétences</a></li>
+        <li><a href="#parcours">Parcours</a></li>
+        <li><a href="#projets">Projets</a></li>
+        <li><a href="#carte">Carte</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===================== ACCUEIL ===================== -->
+  <section id="accueil">
+    <div class="container hero">
+      <div class="reveal">
+        <span class="eyebrow">Géomatique · SIG · Cartographie</span>
+        <h1>Quentin Lallement</h1>
+        <div class="role">Étudiant en Master Géomatique &amp; alternant SIG</div>
+        <p class="lead">
+          En Master G2M à l'Université Paris 8 et en alternance à la Direction du Cycle de l'Eau de
+          Versailles Grand Parc, je travaille sur les données des réseaux d'assainissement et sur
+          la production de cartes au service de la décision.
+        </p>
+        <div class="tags">
+          <span class="tag">QGIS</span>
+          <span class="tag">KIS (Altereo)</span>
+          <span class="tag">Adobe Illustrator</span>
+          <span class="tag">Analyse spatiale</span>
+          <span class="tag">Réseaux d'assainissement</span>
+        </div>
+        <div class="btns">
+          <a href="#projets" class="btn primary">Voir mes projets</a>
+          <a href="https://www.linkedin.com/in/quentin-lallement-27ab472b3/" target="_blank" rel="noopener" class="btn outline">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <div class="card summary reveal">
+        <div class="head">
+          <div class="avatar">QL</div>
+          <div><b>En bref</b><small>Île-de-France</small></div>
+        </div>
+        <div class="fact"><span>Formation</span><span>Master 1 G2M – Géomatique, géodécisionnel, géomarketing et multimédia · Université Paris 8</span></div>
+        <div class="fact"><span>Alternance</span><span>Alternant SIG · Direction du Cycle de l'Eau, Communauté d'agglomération Versailles Grand Parc</span></div>
+        <div class="fact"><span>Domaines</span><span>Analyse spatiale, cartographie thématique, données des réseaux</span></div>
+        <div class="fact"><span>Langues</span><span>Français (natif) · Anglais B1</span></div>
+        <div class="status">Alternance 2026 – 2027 en cours</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COMPÉTENCES ===================== -->
+  <section id="competences">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">01 — Compétences</span>
+        <h2>Ce que je sais faire</h2>
+      </div>
+      <div class="skills">
+        <div class="card hover skill reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <h3>Analyse spatiale</h3>
+          <p>Croisement de couches, traitements géographiques et analyse des vulnérabilités d'un territoire.</p>
+          <div class="tools">QGIS</div>
+        </div>
+        <div class="card hover skill reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div>
+          <h3>Cartographie thématique</h3>
+          <p>Sémiologie graphique, mise en page et finitions vectorielles, de la carte unique à l'atlas.</p>
+          <div class="tools">QGIS · Illustrator</div>
+        </div>
+        <div class="card hover skill reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+          <h3>Données des réseaux</h3>
+          <p>Mise à jour de bases de données de réseaux d'assainissement et extractions pour le suivi.</p>
+          <div class="tools">KIS (Altereo) · Excel</div>
+        </div>
+        <div class="card hover skill reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Travail en équipe</h3>
+          <p>Expérience de formateur : accompagnement de nouveaux collaborateurs et rigueur dans l'application des procédures.</p>
+          <div class="tools">Transmission · Organisation</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PARCOURS ===================== -->
+  <section id="parcours">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">02 — Parcours</span>
+        <h2>Formation et expériences</h2>
+      </div>
+
+      <div class="filters reveal">
+        <button class="on" data-filter="all">Tout</button>
+        <button data-filter="formation">Formation</button>
+        <button data-filter="experience">Expérience</button>
+      </div>
+
+      <div class="timeline">
+        <div class="entry current reveal" data-type="experience">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge alternance">Alternance</span><span class="badge now">En cours</span></div><span class="date">2026 – 2027</span></div>
+            <h3>Alternant SIG · Direction du Cycle de l'Eau</h3>
+            <div class="place">Communauté d'agglomération Versailles Grand Parc</div>
+            <ul>
+              <li>Mise à jour de la base de données du réseau d'assainissement (eaux pluviales et eaux usées) dans le logiciel KIS d'Altereo.</li>
+              <li>Production de cartes et d'extractions de données, dont le suivi des inspections télévisées (ITV) réalisées.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry current reveal" data-type="formation">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge formation">Formation</span><span class="badge now">En cours</span></div><span class="date">2026 – 2027</span></div>
+            <h3>Master 1 Géographie – Parcours G2M</h3>
+            <div class="place">Université Paris 8 · Géomatique, géodécisionnel, géomarketing et multimédia</div>
+            <ul>
+              <li>Formation en alternance.</li>
+              <li>Mémoire en préparation sur les inspections télévisées et la priorisation de la réhabilitation des réseaux d'assainissement.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry reveal" data-type="formation">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge formation">Formation</span></div><span class="date">2022 – 2026</span></div>
+            <h3>Licence Géographie et Aménagement</h3>
+            <div class="place">Université Gustave Eiffel · Parcours Sociétés et Cultures Numériques</div>
+            <ul>
+              <li>Fondamentaux de l'aménagement du territoire, de l'analyse spatiale et des SIG.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry reveal" data-type="experience">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge experience">Expérience</span></div><span class="date">2023 – 2025</span></div>
+            <h3>Formateur &amp; équipier polyvalent (CDI étudiant)</h3>
+            <div class="place">Burger King · Montévrain &amp; Saint-Thibault-des-Vignes</div>
+            <ul>
+              <li>Évolution d'équipier à formateur : formation et accompagnement des nouveaux collaborateurs.</li>
+              <li>Ouverture de la cuisine, gestion des stocks et application des normes d'hygiène HACCP.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry reveal" data-type="experience">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge experience">Expérience</span></div><span class="date">2022 – 2023</span></div>
+            <h3>Employé polyvalent</h3>
+            <div class="place">Class'croute · Sénart</div>
+            <ul>
+              <li>Service client, coordination avec la cuisine, réception et contrôle qualité des marchandises.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry reveal" data-type="formation">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge formation">Formation</span></div><span class="date">2021 – 2022</span></div>
+            <h3>Licence 1 portail SVT – Chimie</h3>
+            <div class="place">Université d'Orléans</div>
+            <ul>
+              <li>Année scientifique avant une réorientation choisie vers la géographie et l'aménagement.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="entry reveal" data-type="formation">
+          <div class="card">
+            <div class="entry-top"><div class="badges"><span class="badge formation">Formation</span></div><span class="date">2018 – 2021</span></div>
+            <h3>Baccalauréat général</h3>
+            <div class="place">Lycée La Tour des Dames · Rozay-en-Brie</div>
+            <ul>
+              <li>Spécialités Histoire-géographie, géopolitique et sciences politiques (HGGSP) et SVT.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROJETS ===================== -->
+  <section id="projets">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">03 — Projets</span>
+        <h2>Alternance et Master</h2>
+      </div>
+      <!-- Pour ajouter un projet : copie un bloc "project" et modifie son contenu -->
+      <div class="projects">
+        <div class="card hover project reveal">
+          <div class="project-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div>
+            <div class="context"><b>Master G2M</b>Mémoire · en cours</div>
+          </div>
+          <h3>ITV et priorisation de la réhabilitation des réseaux d'assainissement</h3>
+          <p>Exploiter les résultats des inspections télévisées pour hiérarchiser les besoins de réhabilitation des réseaux d'assainissement de l'agglomération de Versailles Grand Parc.</p>
+          <div class="tags"><span class="tag">SIG</span><span class="tag">Aide à la décision</span><span class="tag">Assainissement</span></div>
+        </div>
+
+        <div class="card hover project reveal">
+          <div class="project-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+            <div class="context"><b>Alternance</b>Versailles Grand Parc</div>
+          </div>
+          <h3>Mise à jour de la base de données des réseaux EP et EU</h3>
+          <p>Intégration et mise à jour des données du réseau d'assainissement (eaux pluviales et eaux usées) dans le logiciel KIS d'Altereo, pour maintenir un référentiel fiable.</p>
+          <div class="tags"><span class="tag">KIS (Altereo)</span><span class="tag">Bases de données</span><span class="tag">Réseaux</span></div>
+        </div>
+
+        <div class="card hover project reveal">
+          <div class="project-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg></div>
+            <div class="context"><b>Alternance</b>Versailles Grand Parc</div>
+          </div>
+          <h3>Cartographie et extractions de données</h3>
+          <p>Production de cartes et d'extractions pour les équipes de la Direction du Cycle de l'Eau, dont un tableau de suivi des inspections télévisées (ITV) réalisées.</p>
+          <div class="tags"><span class="tag">Cartographie</span><span class="tag">Excel</span><span class="tag">Suivi ITV</span></div>
+        </div>
+
+        <div class="card hover project reveal">
+          <div class="project-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div class="context"><b>Master G2M</b>Géomarketing</div>
+          </div>
+          <h3>Étude d'implantation d'une pharmacie</h3>
+          <p>Recherche de la zone la plus favorable à l'implantation d'une nouvelle pharmacie dans le Calvados, réalisée en binôme.</p>
+          <div class="tags"><span class="tag">Géomarketing</span><span class="tag">Analyse territoriale</span></div>
+        </div>
+
+        <!-- Projet web de cours : le site complet est dans le dossier projets/runeterra/ -->
+        <div class="card hover project project-wide reveal">
+          <a class="preview" href="projets/runeterra/index.html" target="_blank" rel="noopener" aria-label="Ouvrir le site Runeterra dans un nouvel onglet">
+            <div class="browser-bar"><i></i><i></i><i></i><em>quentinlallement.fr/projets/runeterra</em></div>
+            <img src="images/apercu-runeterra.jpg" alt="Aperçu de la page d'accueil du site Runeterra">
+            <span class="preview-cta">Ouvrir le site ↗</span>
+          </a>
+          <div class="project-body">
+            <div class="project-top">
+              <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="context"><b>Master G2M</b>PW 1 · Introduction à l'IA et au développement Web</div>
+            </div>
+            <h3>Runeterra : site web sur l'univers de League of Legends</h3>
+            <p>Site de 4 pages codé en HTML, CSS et JavaScript : cartes des nations générées à partir d'un tableau, fenêtres pop-up accessibles au clavier, mode accessible mémorisé (police lisible, contraste élevé) et menu adapté au mobile.</p>
+            <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Accessibilité</span></div>
+            <a href="projets/runeterra/index.html" target="_blank" rel="noopener" class="btn outline project-link">Voir le site ↗</a>
+            <p class="legal">Projet étudiant non officiel et sans but commercial, réalisé dans le cadre d'un cours. League of Legends et tous les éléments associés sont la propriété de Riot Games, Inc. Tous droits réservés à Riot Games. Riot Games ne soutient ni ne sponsorise ce projet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CARTE ===================== -->
+  <section id="carte">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">04 — Carte</span>
+        <h2>Repères géographiques</h2>
+        <p>Les lieux de ma formation et de mon activité professionnelle.</p>
+      </div>
+      <div class="map-layout">
+        <div class="card map-card reveal"><div id="map"></div></div>
+        <div class="card places reveal">
+          <h3>Lieux</h3>
+          <div class="legend"><span><i class="now"></i>Actuel</span><span><i></i>Passé</span></div>
+          <div id="place-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LANGUES, OUTILS, INTÉRÊTS ===================== -->
+  <section id="plus">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">05 — En complément</span>
+        <h2>Langues, outils et centres d'intérêt</h2>
+      </div>
+      <div class="extras">
+        <div class="card reveal">
+          <h3>Langues</h3>
+          <div class="row"><span>Français</span><span>Natif (C2)</span></div>
+          <div class="row"><span>Anglais</span><span>B1 · certification CLUE</span></div>
+        </div>
+        <div class="card reveal">
+          <h3>Outils</h3>
+          <div class="row"><span>QGIS</span><span>Analyse spatiale</span></div>
+          <div class="row"><span>KIS (Altereo)</span><span>Réseaux</span></div>
+          <div class="row"><span>Adobe Illustrator</span><span>Cartographie</span></div>
+          <div class="row"><span>HTML, CSS, JavaScript</span><span>Développement web</span></div>
+          <div class="row"><span>Word, Excel</span><span>Bureautique</span></div>
+          <div class="row"><span>Certification PIX</span><span>507 / 895</span></div>
+        </div>
+        <div class="card reveal">
+          <h3>Centres d'intérêt</h3>
+          <div class="interest"><b>Géographie interactive</b><p>GeoGuessr : lecture des paysages, du bâti et de la topographie.</p></div>
+          <div class="interest"><b>Géopolitique</b><p>Dynamiques socio-spatiales internationales, notamment en Asie de l'Est et aux États-Unis.</p></div>
+          <div class="interest"><b>Cartographie personnelle</b><p>Cartes thématiques réalisées sur QGIS.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PIED DE PAGE ===================== -->
+  <footer>
+    <div class="container">
+      <a href="https://www.linkedin.com/in/quentin-lallement-27ab472b3/" target="_blank" rel="noopener" class="btn outline">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+        Mon profil LinkedIn
+      </a>
+      <small>© <span id="year"></span> Quentin Lallement · quentinlallement.fr</small>
+    </div>
+  </footer>
+
+  <!-- Contours simplifiés des départements de France métropolitaine (source : IGN ADMIN EXPRESS, via france-geojson) -->
+  <script>
+    const DEPARTEMENTS = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"c":"01","n":"Ain"},"geometry":{"type":"Polygon","coordinates":[[[4.78,46.177],[4.936,46.514],[5.201,46.508],[5.467,46.323],[5.473,46.265],[5.649,46.339],[5.725,46.261],[5.878,46.269],[6.064,46.416],[6.17,46.368],[6.103,46.285],[6.124,46.251],[5.978,46.217],[5.956,46.132],[5.811,46.078],[5.831,45.938],[5.783,45.744],[5.624,45.613],[5.351,45.884],[5.221,45.768],[4.918,45.807],[4.881,45.897],[4.729,45.949],[4.78,46.177]]]}},{"type":"Feature","properties":{"c":"02","n":"Aisne"},"geometry":{"type":"Polygon","coordinates":[[[4.077,49.571],[4.035,49.36],[3.865,49.405],[3.848,49.364],[3.644,49.313],[3.663,49.209],[3.749,49.157],[3.622,49.151],[3.639,49.081],[3.588,49.034],[3.678,49.017],[3.461,48.839],[3.168,49.017],[3.165,49.1],[3.072,49.118],[3.14,49.153],[3.117,49.189],[2.968,49.192],[2.959,49.226],[3.04,49.228],[3.035,49.287],[2.965,49.322],[3.075,49.349],[3.101,49.439],[3.163,49.441],[3.107,49.468],[3.14,49.576],[3.056,49.832],[3.231,50.032],[3.614,50.025],[3.715,50.069],[3.903,50.018],[3.99,50.041],[4.013,49.986],[4.233,49.958],[4.217,49.915],[4.256,49.903],[4.208,49.781],[4.247,49.755],[4.031,49.614],[4.077,49.571]]]}},{"type":"Feature","properties":{"c":"03","n":"Allier"},"geometry":{"type":"Polygon","coordinates":[[[3.032,46.795],[3.197,46.68],[3.434,46.712],[3.455,46.652],[3.629,46.749],[3.742,46.54],[3.998,46.465],[3.987,46.319],[3.768,46.238],[3.824,45.987],[3.709,45.974],[3.694,45.931],[3.601,46.015],[3.481,46.014],[3.419,46.074],[3.016,46.102],[2.911,46.177],[2.937,46.243],[2.891,46.254],[2.81,46.196],[2.732,46.223],[2.641,46.118],[2.565,46.143],[2.481,46.281],[2.303,46.354],[2.286,46.454],[2.352,46.512],[2.61,46.55],[2.572,46.659],[2.714,46.744],[2.759,46.718],[3.032,46.795]]]}},{"type":"Feature","properties":{"c":"04","n":"Alpes-de-Haute-Provence"},"geometry":{"type":"Polygon","coordinates":[[[5.647,44.166],[5.909,44.19],[5.824,44.279],[5.913,44.249],[5.896,44.319],[6.08,44.476],[6.228,44.382],[6.262,44.412],[6.236,44.461],[6.323,44.464],[6.357,44.523],[6.469,44.451],[6.632,44.447],[6.681,44.541],[6.914,44.659],[6.962,44.627],[6.854,44.529],[6.937,44.43],[6.687,44.169],[6.746,44.043],[6.942,43.897],[6.831,43.918],[6.697,43.874],[6.668,43.831],[6.706,43.808],[6.439,43.798],[6.384,43.734],[6.212,43.798],[6.022,43.668],[5.938,43.75],[5.757,43.729],[5.654,43.825],[5.545,43.818],[5.606,43.916],[5.509,43.96],[5.545,44.07],[5.503,44.063],[5.499,44.116],[5.576,44.188],[5.679,44.146],[5.647,44.166]]]}},{"type":"Feature","properties":{"c":"05","n":"Hautes-Alpes"},"geometry":{"type":"Polygon","coordinates":[[[6.261,45.127],[6.452,45.052],[6.616,45.121],[6.672,45.021],[6.743,45.016],[6.751,44.906],[7.007,44.839],[7.077,44.681],[6.986,44.688],[6.767,44.587],[6.681,44.541],[6.632,44.447],[6.469,44.451],[6.357,44.523],[6.323,44.464],[6.236,44.461],[6.262,44.412],[6.228,44.382],[6.08,44.476],[5.896,44.319],[5.913,44.249],[5.824,44.279],[5.909,44.19],[5.676,44.191],[5.676,44.276],[5.617,44.332],[5.435,44.369],[5.419,44.425],[5.498,44.437],[5.48,44.491],[5.604,44.466],[5.665,44.502],[5.597,44.543],[5.642,44.651],[5.791,44.653],[5.828,44.74],[6.03,44.838],[6.355,44.856],[6.322,45.0],[6.204,45.012],[6.261,45.127]]]}},{"type":"Feature","properties":{"c":"06","n":"Alpes-Maritimes"},"geometry":{"type":"Polygon","coordinates":[[[6.887,44.361],[7.008,44.236],[7.28,44.141],[7.427,44.118],[7.685,44.174],[7.716,44.083],[7.653,43.975],[7.495,43.862],[7.53,43.788],[7.158,43.654],[7.122,43.559],[6.974,43.546],[6.934,43.48],[6.884,43.503],[6.908,43.599],[6.799,43.628],[6.754,43.738],[6.636,43.789],[6.706,43.808],[6.668,43.831],[6.697,43.874],[6.831,43.918],[6.942,43.897],[6.746,44.043],[6.687,44.169],[6.724,44.249],[6.887,44.361]]]}},{"type":"Feature","properties":{"c":"07","n":"Ardèche"},"geometry":{"type":"Polygon","coordinates":[[[4.483,45.236],[4.602,45.252],[4.614,45.31],[4.773,45.355],[4.886,44.935],[4.761,44.772],[4.774,44.644],[4.692,44.556],[4.649,44.27],[4.503,44.339],[4.433,44.287],[4.387,44.347],[4.336,44.34],[4.259,44.265],[4.127,44.338],[4.051,44.317],[4.068,44.405],[3.894,44.618],[3.863,44.744],[4.034,44.871],[4.156,44.873],[4.222,44.961],[4.312,44.972],[4.297,45.017],[4.379,45.036],[4.346,45.07],[4.4,45.116],[4.377,45.144],[4.446,45.132],[4.483,45.236]]]}},{"type":"Feature","properties":{"c":"08","n":"Ardennes"},"geometry":{"type":"Polygon","coordinates":[[[4.233,49.958],[4.51,49.947],[4.675,49.997],[4.683,50.069],[4.762,50.136],[4.88,50.152],[4.79,49.97],[4.889,49.91],[4.855,49.792],[4.999,49.799],[5.166,49.693],[5.267,49.697],[5.332,49.655],[5.312,49.614],[5.394,49.617],[5.263,49.542],[5.118,49.593],[5.062,49.499],[5.104,49.39],[5.026,49.336],[5.049,49.285],[4.951,49.237],[4.636,49.232],[4.576,49.297],[4.419,49.285],[4.038,49.438],[4.077,49.571],[4.031,49.614],[4.247,49.755],[4.208,49.781],[4.256,49.903],[4.217,49.915],[4.233,49.958]]]}},{"type":"Feature","properties":{"c":"09","n":"Ariège"},"geometry":{"type":"Polygon","coordinates":[[[1.688,43.274],[1.713,43.186],[1.949,43.121],[1.985,42.967],[1.934,42.939],[1.992,42.905],[1.876,42.853],[1.913,42.759],[2.084,42.752],[2.166,42.664],[1.997,42.66],[1.801,42.572],[1.549,42.656],[1.44,42.604],[1.358,42.716],[1.162,42.711],[1.107,42.772],[0.858,42.826],[0.826,42.914],[1.016,43.01],[0.991,43.093],[1.06,43.141],[1.175,43.141],[1.224,43.086],[1.281,43.111],[1.214,43.162],[1.374,43.214],[1.293,43.288],[1.324,43.309],[1.448,43.213],[1.505,43.221],[1.496,43.293],[1.688,43.274]]]}},{"type":"Feature","properties":{"c":"10","n":"Aube"},"geometry":{"type":"Polygon","coordinates":[[[3.415,48.39],[3.405,48.528],[3.48,48.545],[3.504,48.605],[3.823,48.516],[4.08,48.701],[4.303,48.712],[4.315,48.616],[4.403,48.561],[4.67,48.532],[4.636,48.457],[4.841,48.339],[4.862,48.2],[4.836,48.109],[4.731,48.118],[4.704,48.02],[4.583,48.029],[4.536,48.001],[4.56,47.971],[3.948,47.931],[3.902,47.939],[3.9,47.998],[3.85,47.984],[3.871,48.016],[3.74,48.17],[3.668,48.139],[3.575,48.189],[3.617,48.271],[3.415,48.39]]]}},{"type":"Feature","properties":{"c":"11","n":"Aude"},"geometry":{"type":"Polygon","coordinates":[[[1.688,43.274],[1.859,43.444],[2.215,43.384],[2.265,43.454],[2.593,43.413],[2.547,43.339],[2.602,43.299],[2.694,43.32],[2.753,43.255],[2.872,43.373],[2.887,43.33],[3.241,43.213],[3.074,43.038],[3.044,42.838],[2.865,42.918],[2.739,42.837],[2.327,42.837],[2.357,42.731],[2.176,42.653],[2.084,42.752],[1.913,42.759],[1.876,42.853],[1.992,42.905],[1.934,42.939],[1.985,42.967],[1.949,43.121],[1.713,43.186],[1.688,43.274]]]}},{"type":"Feature","properties":{"c":"12","n":"Aveyron"},"geometry":{"type":"Polygon","coordinates":[[[1.84,44.476],[2.291,44.667],[2.483,44.65],[2.624,44.867],[2.756,44.932],[2.773,44.856],[2.86,44.874],[2.935,44.779],[2.943,44.677],[3.084,44.559],[3.068,44.503],[3.142,44.428],[3.124,44.26],[3.224,44.23],[3.207,44.19],[3.358,44.198],[3.264,44.092],[3.439,43.998],[3.358,43.914],[3.275,43.898],[3.249,43.83],[3.06,43.832],[3.06,43.693],[2.935,43.695],[2.814,43.762],[2.682,43.744],[2.564,43.841],[2.46,44.051],[2.15,44.2],[1.99,44.149],[1.904,44.194],[1.97,44.276],[1.869,44.292],[1.907,44.365],[1.84,44.476]]]}},{"type":"Feature","properties":{"c":"13","n":"Bouches-du-Rhône"},"geometry":{"type":"Polygon","coordinates":[[[4.739,43.924],[4.966,43.872],[5.173,43.739],[5.533,43.659],[5.782,43.707],[5.799,43.661],[5.7,43.642],[5.656,43.577],[5.723,43.548],[5.699,43.482],[5.787,43.415],[5.683,43.399],[5.681,43.321],[5.761,43.267],[5.601,43.163],[5.531,43.212],[5.341,43.215],[5.373,43.245],[5.324,43.357],[5.038,43.329],[4.931,43.433],[4.864,43.406],[4.833,43.33],[4.586,43.36],[4.582,43.431],[4.516,43.455],[4.23,43.46],[4.45,43.584],[4.475,43.608],[4.427,43.621],[4.487,43.699],[4.628,43.691],[4.642,43.867],[4.739,43.924]],[[5.014,43.556],[5.005,43.47],[5.07,43.4],[5.226,43.453],[5.014,43.556]]]}},{"type":"Feature","properties":{"c":"14","n":"Calvados"},"geometry":{"type":"Polygon","coordinates":[[[-1.12,49.356],[-0.939,49.395],[-0.226,49.282],[0.297,49.43],[0.323,49.297],[0.381,49.282],[0.321,49.248],[0.427,49.147],[0.378,49.049],[0.446,49.015],[0.413,48.951],[0.128,48.952],[-0.146,48.834],[-0.329,48.858],[-0.346,48.822],[-0.431,48.874],[-0.694,48.847],[-0.819,48.754],[-1.059,48.773],[-1.155,48.836],[-0.862,49.035],[-0.937,49.162],[-0.896,49.198],[-1.079,49.235],[-1.14,49.297],[-1.12,49.356]]]}},{"type":"Feature","properties":{"c":"15","n":"Cantal"},"geometry":{"type":"Polygon","coordinates":[[[2.508,45.478],[2.676,45.439],[2.715,45.382],[2.886,45.383],[3.018,45.287],[3.103,45.354],[3.118,45.284],[3.213,45.281],[3.272,45.209],[3.288,45.12],[3.334,45.111],[3.3,45.032],[3.361,44.971],[3.182,44.864],[3.105,44.887],[2.982,44.645],[2.86,44.874],[2.773,44.856],[2.731,44.937],[2.603,44.843],[2.483,44.65],[2.169,44.638],[2.167,44.812],[2.063,44.977],[2.133,44.986],[2.095,45.056],[2.172,45.081],[2.19,45.205],[2.35,45.328],[2.355,45.401],[2.523,45.384],[2.488,45.418],[2.508,45.478]]]}},{"type":"Feature","properties":{"c":"16","n":"Charente"},"geometry":{"type":"Polygon","coordinates":[[[-0.151,45.927],[0.073,46.094],[0.445,46.051],[0.492,46.136],[0.606,46.077],[0.81,46.138],[0.818,46.048],[0.926,46.01],[0.943,45.957],[0.822,45.932],[0.772,45.788],[0.716,45.806],[0.715,45.763],[0.5,45.617],[0.496,45.544],[0.308,45.461],[0.25,45.372],[0.27,45.305],[0.13,45.208],[0.004,45.192],[-0.109,45.247],[-0.109,45.289],[-0.273,45.302],[-0.248,45.359],[-0.31,45.374],[-0.25,45.409],[-0.266,45.525],[-0.432,45.625],[-0.383,45.66],[-0.416,45.742],[-0.46,45.739],[-0.4,45.787],[-0.154,45.799],[-0.122,45.85],[-0.151,45.927]]]}},{"type":"Feature","properties":{"c":"17","n":"Charente-Maritime"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-1.481,46.21],[-1.425,46.23],[-1.276,46.147],[-1.532,46.202],[-1.561,46.237],[-1.489,46.253],[-1.481,46.21]]],[[[-1.129,46.31],[-0.965,46.365],[-0.935,46.313],[-0.809,46.338],[-0.62,46.138],[-0.161,46.035],[-0.086,45.95],[-0.151,45.927],[-0.122,45.85],[-0.154,45.799],[-0.4,45.787],[-0.46,45.739],[-0.416,45.742],[-0.383,45.66],[-0.432,45.625],[-0.266,45.525],[-0.25,45.409],[-0.31,45.374],[-0.248,45.359],[-0.273,45.302],[-0.164,45.307],[0.006,45.22],[-0.04,45.102],[-0.153,45.089],[-0.38,45.155],[-0.415,45.269],[-0.571,45.3],[-0.569,45.332],[-0.719,45.327],[-0.848,45.499],[-1.237,45.706],[-1.243,45.782],[-1.132,45.805],[-1.153,45.862],[-1.101,45.872],[-1.064,45.95],[-1.099,45.991],[-1.053,46.011],[-1.129,46.127],[-1.224,46.166],[-1.111,46.261],[-1.129,46.31]]],[[[-1.232,45.802],[-1.389,45.957],[-1.413,46.047],[-1.236,45.982],[-1.188,45.887],[-1.232,45.802]]]]}},{"type":"Feature","properties":{"c":"18","n":"Cher"},"geometry":{"type":"Polygon","coordinates":[[[2.12,47.583],[2.439,47.609],[2.684,47.483],[2.722,47.521],[2.875,47.52],[2.931,47.442],[2.877,47.322],[2.983,47.26],[3.079,46.955],[3.032,46.795],[2.759,46.718],[2.714,46.744],[2.572,46.659],[2.61,46.55],[2.352,46.512],[2.281,46.42],[2.154,46.434],[2.204,46.484],[2.159,46.557],[2.189,46.642],[2.066,46.742],[2.117,46.78],[2.049,46.829],[2.155,46.912],[2.071,46.934],[2.109,46.997],[2.03,47.047],[2.048,47.106],[1.778,47.132],[1.941,47.29],[2.139,47.285],[2.104,47.393],[2.189,47.438],[2.244,47.415],[2.248,47.492],[2.12,47.583]]]}},{"type":"Feature","properties":{"c":"19","n":"Corrèze"},"geometry":{"type":"Polygon","coordinates":[[[1.786,45.683],[2.036,45.755],[2.273,45.664],[2.492,45.738],[2.525,45.657],[2.464,45.595],[2.516,45.553],[2.488,45.418],[2.523,45.384],[2.355,45.401],[2.35,45.328],[2.19,45.205],[2.172,45.081],[2.095,45.056],[2.133,44.986],[1.908,44.978],[1.824,44.928],[1.626,45.034],[1.448,45.019],[1.4,45.062],[1.413,45.125],[1.255,45.159],[1.292,45.187],[1.232,45.198],[1.275,45.238],[1.236,45.322],[1.324,45.379],[1.26,45.398],[1.27,45.478],[1.351,45.47],[1.481,45.566],[1.585,45.556],[1.786,45.683]]]}},{"type":"Feature","properties":{"c":"21","n":"Côte-d'Or"},"geometry":{"type":"MultiPolygon","coordinates":[[[[4.182,47.151],[4.172,47.117],[4.116,47.123],[4.115,47.146],[4.182,47.151]]],[[[4.261,47.844],[4.309,47.961],[4.56,47.971],[4.536,48.001],[4.583,48.029],[4.789,48.008],[4.785,47.969],[4.866,47.941],[4.829,47.915],[4.902,47.921],[4.994,47.82],[4.918,47.777],[4.96,47.697],[5.03,47.709],[5.128,47.648],[5.178,47.681],[5.253,47.577],[5.426,47.632],[5.478,47.609],[5.486,47.527],[5.377,47.465],[5.497,47.39],[5.472,47.317],[5.519,47.304],[5.44,47.144],[5.284,47.048],[5.31,47.018],[5.255,46.98],[4.896,46.966],[4.685,46.901],[4.555,47.02],[4.255,47.117],[4.218,47.221],[4.135,47.237],[4.066,47.407],[4.249,47.659],[4.261,47.742],[4.332,47.757],[4.319,47.837],[4.261,47.844]]]]}},{"type":"Feature","properties":{"c":"22","n":"Côtes-d'Armor"},"geometry":{"type":"Polygon","coordinates":[[[-3.659,48.659],[-3.581,48.67],[-3.578,48.788],[-3.523,48.83],[-3.43,48.797],[-3.094,48.868],[-2.698,48.506],[-2.468,48.65],[-2.315,48.674],[-2.337,48.62],[-2.264,48.644],[-2.205,48.579],[-2.124,48.604],[-2.046,48.544],[-1.925,48.545],[-1.929,48.347],[-2.014,48.28],[-2.187,48.246],[-2.287,48.134],[-2.534,48.157],[-2.548,48.077],[-2.628,48.034],[-2.671,48.05],[-2.668,48.133],[-2.758,48.111],[-3.041,48.203],[-3.412,48.147],[-3.565,48.186],[-3.518,48.282],[-3.555,48.378],[-3.606,48.387],[-3.563,48.44],[-3.605,48.496],[-3.554,48.53],[-3.659,48.659]]]}},{"type":"Feature","properties":{"c":"23","n":"Creuse"},"geometry":{"type":"Polygon","coordinates":[[[1.798,46.455],[2.281,46.42],[2.323,46.329],[2.481,46.281],[2.56,46.173],[2.611,45.971],[2.388,45.827],[2.492,45.738],[2.436,45.699],[2.273,45.664],[2.036,45.755],[1.899,45.698],[1.881,45.798],[1.756,45.856],[1.602,45.857],[1.615,45.932],[1.53,45.932],[1.576,45.981],[1.539,45.997],[1.543,46.077],[1.375,46.215],[1.444,46.306],[1.415,46.347],[1.522,46.427],[1.645,46.387],[1.684,46.418],[1.728,46.389],[1.748,46.45],[1.798,46.455]]]}},{"type":"Feature","properties":{"c":"24","n":"Dordogne"},"geometry":{"type":"Polygon","coordinates":[[[0.63,45.715],[0.776,45.668],[0.752,45.618],[0.812,45.576],[0.875,45.621],[1.023,45.61],[1.08,45.534],[1.167,45.525],[1.136,45.471],[1.324,45.379],[1.236,45.322],[1.275,45.238],[1.232,45.198],[1.292,45.187],[1.255,45.159],[1.29,45.142],[1.413,45.125],[1.44,44.875],[1.075,44.577],[0.991,44.637],[0.839,44.601],[0.798,44.702],[0.35,44.66],[0.274,44.783],[0.264,44.826],[0.315,44.845],[0.279,44.867],[0.193,44.821],[-0.022,44.851],[0.073,45.07],[0.041,45.115],[-0.04,45.102],[-0.017,45.17],[0.27,45.305],[0.278,45.427],[0.496,45.544],[0.5,45.617],[0.63,45.715]]]}},{"type":"Feature","properties":{"c":"25","n":"Doubs"},"geometry":{"type":"Polygon","coordinates":[[[6.807,47.563],[6.946,47.511],[6.908,47.494],[6.938,47.406],[6.879,47.358],[7.062,47.344],[6.943,47.288],[6.955,47.244],[6.7,47.039],[6.433,46.929],[6.465,46.89],[6.426,46.755],[6.127,46.59],[6.131,46.554],[6.049,46.608],[6.106,46.65],[6.07,46.69],[6.207,46.766],[6.006,46.873],[5.969,46.98],[5.81,47.047],[5.75,47.017],[5.821,47.144],[5.699,47.265],[6.08,47.354],[6.334,47.506],[6.554,47.493],[6.581,47.544],[6.807,47.563]]]}},{"type":"Feature","properties":{"c":"26","n":"Drôme"},"geometry":{"type":"Polygon","coordinates":[[[4.8,45.298],[4.989,45.344],[5.075,45.282],[5.139,45.296],[5.121,45.248],[5.177,45.248],[5.189,45.171],[5.149,45.075],[5.388,45.036],[5.483,45.084],[5.464,44.792],[5.827,44.7],[5.791,44.653],[5.642,44.651],[5.597,44.543],[5.665,44.502],[5.604,44.466],[5.48,44.491],[5.498,44.437],[5.419,44.425],[5.435,44.369],[5.617,44.332],[5.676,44.276],[5.647,44.166],[5.679,44.146],[5.576,44.188],[5.54,44.132],[5.455,44.119],[5.354,44.213],[5.155,44.231],[5.173,44.309],[4.827,44.228],[4.805,44.304],[4.651,44.33],[4.692,44.556],[4.774,44.644],[4.761,44.772],[4.886,44.935],[4.804,45.122],[4.8,45.298]],[[4.893,44.365],[4.889,44.304],[4.979,44.297],[5.052,44.365],[4.989,44.423],[4.893,44.365]]]}},{"type":"Feature","properties":{"c":"27","n":"Eure"},"geometry":{"type":"Polygon","coordinates":[[[0.297,49.43],[0.49,49.484],[0.665,49.402],[0.804,49.417],[0.918,49.385],[0.921,49.339],[0.862,49.327],[1.013,49.252],[1.16,49.342],[1.272,49.346],[1.345,49.448],[1.477,49.451],[1.714,49.409],[1.803,49.272],[1.71,49.264],[1.609,49.078],[1.461,49.063],[1.502,48.941],[1.362,48.834],[1.377,48.792],[1.27,48.757],[1.121,48.789],[1.119,48.755],[0.782,48.667],[0.758,48.768],[0.608,48.832],[0.578,48.894],[0.386,48.91],[0.446,49.015],[0.378,49.049],[0.427,49.147],[0.321,49.248],[0.381,49.282],[0.323,49.297],[0.297,49.43]]]}},{"type":"Feature","properties":{"c":"28","n":"Eure-et-Loir"},"geometry":{"type":"Polygon","coordinates":[[[0.815,48.67],[1.119,48.755],[1.121,48.789],[1.32,48.761],[1.502,48.941],[1.626,48.748],[1.58,48.702],[1.603,48.662],[1.787,48.554],[1.803,48.473],[1.922,48.458],[1.994,48.287],[1.866,48.084],[1.656,48.076],[1.513,48.029],[1.52,47.982],[1.44,48.012],[1.37,47.954],[1.21,47.969],[1.103,48.081],[0.992,48.097],[1.039,48.132],[0.841,48.103],[0.912,48.149],[0.798,48.194],[0.83,48.214],[0.769,48.322],[0.949,48.403],[0.967,48.524],[0.85,48.584],[0.815,48.67]]]}},{"type":"Feature","properties":{"c":"29","n":"Finistère"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-5.103,48.436],[-5.104,48.472],[-5.04,48.465],[-5.063,48.449],[-5.103,48.436]]],[[[-3.659,48.695],[-3.554,48.53],[-3.605,48.496],[-3.563,48.44],[-3.606,48.387],[-3.555,48.378],[-3.518,48.282],[-3.538,48.206],[-3.734,48.113],[-3.64,47.985],[-3.413,47.974],[-3.387,47.925],[-3.404,47.866],[-3.54,47.836],[-3.539,47.763],[-3.851,47.796],[-3.979,47.905],[-3.978,47.854],[-4.175,47.876],[-4.183,47.801],[-4.362,47.796],[-4.35,47.857],[-4.423,47.963],[-4.699,48.028],[-4.716,48.062],[-4.307,48.089],[-4.272,48.133],[-4.303,48.195],[-4.463,48.238],[-4.554,48.168],[-4.545,48.241],[-4.606,48.261],[-4.553,48.339],[-4.535,48.284],[-4.223,48.296],[-4.442,48.327],[-4.425,48.398],[-4.772,48.329],[-4.795,48.413],[-4.731,48.556],[-4.35,48.677],[-4.224,48.648],[-3.983,48.726],[-3.949,48.653],[-3.846,48.627],[-3.821,48.701],[-3.659,48.695]]]]}},{"type":"Feature","properties":{"c":"2A","n":"Corse-du-Sud"},"geometry":{"type":"Polygon","coordinates":[[[8.573,42.381],[8.862,42.328],[8.905,42.254],[9.046,42.207],[9.162,42.025],[9.221,42.028],[9.237,41.847],[9.402,41.859],[9.387,41.66],[9.288,41.609],[9.365,41.596],[9.224,41.442],[9.218,41.368],[8.776,41.592],[8.915,41.69],[8.686,41.748],[8.802,41.89],[8.78,41.925],[8.613,41.901],[8.598,41.953],[8.741,42.041],[8.577,42.157],[8.561,42.237],[8.69,42.278],[8.615,42.35],[8.562,42.333],[8.573,42.381]]]}},{"type":"Feature","properties":{"c":"2B","n":"Haute-Corse"},"geometry":{"type":"Polygon","coordinates":[[[9.402,41.859],[9.237,41.847],[9.221,42.028],[9.162,42.025],[9.046,42.207],[8.905,42.254],[8.862,42.328],[8.573,42.381],[8.655,42.416],[8.665,42.514],[8.721,42.556],[9.01,42.64],[9.125,42.732],[9.221,42.736],[9.293,42.674],[9.345,42.737],[9.312,42.83],[9.359,43.007],[9.464,42.986],[9.491,42.795],[9.446,42.674],[9.527,42.566],[9.56,42.281],[9.55,42.104],[9.414,41.956],[9.402,41.859]]]}},{"type":"Feature","properties":{"c":"30","n":"Gard"},"geometry":{"type":"Polygon","coordinates":[[[3.374,44.171],[3.546,44.114],[3.633,44.121],[3.638,44.176],[3.684,44.18],[3.872,44.129],[3.953,44.171],[3.973,44.253],[3.886,44.388],[3.998,44.46],[4.068,44.405],[4.051,44.317],[4.127,44.338],[4.259,44.265],[4.387,44.347],[4.399,44.289],[4.458,44.342],[4.638,44.283],[4.722,44.187],[4.707,44.104],[4.842,43.986],[4.642,43.867],[4.628,43.691],[4.487,43.699],[4.427,43.621],[4.475,43.608],[4.45,43.584],[4.23,43.46],[4.127,43.489],[4.101,43.554],[4.194,43.653],[4.145,43.734],[3.974,43.801],[3.92,43.881],[3.806,43.878],[3.829,43.925],[3.784,43.968],[3.624,43.917],[3.578,43.844],[3.513,43.896],[3.431,43.873],[3.424,43.912],[3.358,43.914],[3.45,44.02],[3.264,44.092],[3.374,44.171]]]}},{"type":"Feature","properties":{"c":"31","n":"Haute-Garonne"},"geometry":{"type":"Polygon","coordinates":[[[0.954,43.787],[1.158,43.818],[1.219,43.771],[1.36,43.817],[1.297,43.847],[1.375,43.884],[1.556,43.918],[1.59,43.815],[1.707,43.712],[1.664,43.694],[1.731,43.658],[1.688,43.631],[1.917,43.502],[2.048,43.486],[1.988,43.408],[1.859,43.444],[1.804,43.358],[1.637,43.255],[1.496,43.293],[1.47,43.212],[1.324,43.309],[1.308,43.265],[1.383,43.228],[1.214,43.162],[1.291,43.124],[1.262,43.092],[1.06,43.141],[0.991,43.093],[1.016,43.01],[0.826,42.914],[0.858,42.826],[0.708,42.861],[0.645,42.783],[0.671,42.69],[0.478,42.7],[0.477,42.878],[0.56,42.861],[0.646,42.962],[0.608,43.034],[0.541,43.002],[0.557,43.066],[0.442,43.131],[0.77,43.417],[0.978,43.363],[1.072,43.546],[1.199,43.569],[0.954,43.787]]]}},{"type":"Feature","properties":{"c":"32","n":"Gers"},"geometry":{"type":"Polygon","coordinates":[[[0.076,43.983],[0.382,44.006],[0.577,44.075],[0.677,44.027],[0.827,44.055],[0.858,44.035],[0.771,43.922],[0.89,43.903],[0.902,43.804],[1.199,43.569],[1.072,43.546],[0.978,43.363],[0.77,43.417],[0.607,43.311],[0.182,43.371],[0.112,43.517],[0.016,43.543],[-0.016,43.605],[-0.16,43.581],[-0.278,43.616],[-0.194,43.737],[-0.227,43.808],[-0.192,43.81],[-0.195,43.882],[-0.234,43.899],[-0.036,43.984],[0.056,43.898],[0.076,43.983]]]}},{"type":"Feature","properties":{"c":"33","n":"Gironde"},"geometry":{"type":"Polygon","coordinates":[[[-0.719,45.327],[-0.441,45.284],[-0.397,45.17],[-0.247,45.109],[0.041,45.115],[0.073,45.07],[-0.022,44.851],[0.315,44.845],[0.264,44.826],[0.297,44.762],[0.102,44.699],[0.183,44.661],[-0.015,44.505],[0.015,44.367],[-0.086,44.338],[-0.033,44.272],[-0.141,44.226],[-0.226,44.265],[-0.223,44.206],[-0.272,44.194],[-0.39,44.209],[-0.383,44.286],[-0.676,44.457],[-1.008,44.436],[-0.991,44.512],[-1.085,44.532],[-1.254,44.468],[-1.192,44.661],[-1.017,44.649],[-1.166,44.775],[-1.262,44.632],[-1.136,45.511],[-1.061,45.56],[-0.804,45.348],[-0.683,45.079],[-0.609,45.015],[-0.719,45.327]]]}},{"type":"Feature","properties":{"c":"34","n":"Hérault"},"geometry":{"type":"Polygon","coordinates":[[[3.275,43.898],[3.424,43.912],[3.431,43.873],[3.513,43.896],[3.578,43.844],[3.624,43.917],[3.784,43.968],[3.829,43.925],[3.806,43.878],[3.92,43.881],[3.974,43.801],[4.145,43.734],[4.191,43.639],[4.101,43.554],[3.969,43.54],[3.662,43.392],[3.51,43.272],[3.387,43.284],[3.241,43.213],[2.887,43.33],[2.872,43.373],[2.753,43.255],[2.694,43.32],[2.602,43.299],[2.547,43.339],[2.566,43.423],[2.665,43.466],[2.616,43.567],[2.645,43.655],[2.755,43.614],[2.985,43.709],[3.06,43.693],[3.06,43.832],[3.21,43.813],[3.275,43.898]]]}},{"type":"Feature","properties":{"c":"35","n":"Ille-et-Vilaine"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-2.046,48.544],[-2.141,48.632],[-2.073,48.64],[-2.007,48.566],[-2.046,48.544]]],[[[-1.911,48.517],[-2.026,48.652],[-1.891,48.699],[-1.836,48.681],[-1.872,48.647],[-1.845,48.616],[-1.571,48.626],[-1.429,48.463],[-1.272,48.534],[-1.07,48.508],[-1.045,48.328],[-1.102,48.262],[-1.021,47.995],[-1.154,47.966],[-1.246,47.777],[-1.465,47.835],[-1.656,47.711],[-1.969,47.688],[-2.097,47.631],[-2.131,47.722],[-2.059,47.738],[-2.128,47.761],[-2.036,47.832],[-2.091,47.843],[-2.116,47.881],[-2.079,47.92],[-2.144,47.983],[-2.283,47.991],[-2.17,48.064],[-2.255,48.066],[-2.287,48.134],[-2.187,48.246],[-2.014,48.28],[-1.929,48.347],[-1.952,48.429],[-1.911,48.517]]]]}},{"type":"Feature","properties":{"c":"36","n":"Indre"},"geometry":{"type":"Polygon","coordinates":[[[1.327,47.186],[1.716,47.277],[1.839,47.219],[1.794,47.121],[2.048,47.106],[2.03,47.047],[2.109,46.997],[2.071,46.934],[2.155,46.912],[2.049,46.829],[2.117,46.78],[2.066,46.742],[2.189,46.642],[2.159,46.557],[2.204,46.484],[2.168,46.424],[1.798,46.455],[1.748,46.45],[1.728,46.389],[1.522,46.427],[1.415,46.347],[1.356,46.4],[1.219,46.366],[1.149,46.502],[0.916,46.597],[0.928,46.695],[0.867,46.748],[1.012,46.758],[0.987,46.798],[1.05,46.981],[1.11,47.029],[1.253,47.022],[1.365,47.122],[1.327,47.186]]]}},{"type":"Feature","properties":{"c":"37","n":"Indre-et-Loire"},"geometry":{"type":"Polygon","coordinates":[[[0.614,47.694],[0.86,47.669],[0.864,47.6],[0.919,47.633],[1.033,47.607],[1.133,47.449],[1.094,47.429],[1.108,47.299],[1.223,47.294],[1.347,47.169],[1.365,47.122],[1.253,47.022],[1.11,47.029],[1.05,46.981],[0.987,46.798],[1.012,46.758],[0.867,46.748],[0.704,46.903],[0.693,46.974],[0.619,47.007],[0.567,47.002],[0.602,46.959],[0.325,46.931],[0.298,47.054],[0.208,47.053],[0.181,47.114],[0.054,47.164],[0.079,47.284],[0.183,47.38],[0.23,47.608],[0.378,47.569],[0.365,47.626],[0.614,47.694]]]}},{"type":"Feature","properties":{"c":"38","n":"Isère"},"geometry":{"type":"Polygon","coordinates":[[[5.351,45.884],[5.74,45.437],[5.91,45.39],[5.915,45.476],[5.966,45.492],[6.177,45.393],[6.184,45.318],[6.126,45.244],[6.144,45.155],[6.265,45.14],[6.204,45.012],[6.322,45.0],[6.355,44.856],[6.03,44.838],[5.757,44.696],[5.647,44.724],[5.464,44.792],[5.483,45.084],[5.388,45.036],[5.149,45.075],[5.189,45.171],[5.177,45.248],[5.121,45.248],[5.139,45.296],[5.075,45.282],[4.989,45.344],[4.8,45.298],[4.761,45.341],[4.757,45.456],[4.868,45.523],[4.809,45.572],[5.038,45.615],[5.159,45.709],[5.068,45.765],[5.101,45.813],[5.221,45.768],[5.351,45.884]]]}},{"type":"Feature","properties":{"c":"39","n":"Jura"},"geometry":{"type":"Polygon","coordinates":[[[5.519,47.304],[5.574,47.254],[5.676,47.276],[5.811,47.169],[5.75,47.017],[5.81,47.047],[5.969,46.98],[6.006,46.873],[6.207,46.766],[6.07,46.69],[6.106,46.65],[6.049,46.608],[6.156,46.545],[5.878,46.269],[5.725,46.261],[5.649,46.339],[5.473,46.265],[5.467,46.323],[5.299,46.413],[5.323,46.463],[5.416,46.473],[5.359,46.523],[5.441,46.638],[5.329,46.813],[5.463,46.841],[5.329,46.89],[5.255,46.98],[5.31,47.018],[5.284,47.048],[5.44,47.144],[5.519,47.304]]]}},{"type":"Feature","properties":{"c":"40","n":"Landes"},"geometry":{"type":"Polygon","coordinates":[[[-0.243,43.585],[-0.452,43.55],[-0.45,43.596],[-0.601,43.538],[-0.768,43.579],[-1.163,43.492],[-1.132,43.511],[-1.171,43.546],[-1.368,43.495],[-1.525,43.53],[-1.442,43.664],[-1.254,44.468],[-1.085,44.532],[-0.991,44.512],[-1.008,44.436],[-0.676,44.457],[-0.383,44.286],[-0.39,44.209],[-0.272,44.194],[-0.223,44.206],[-0.226,44.265],[-0.179,44.261],[-0.129,44.152],[0.136,44.124],[0.056,43.898],[-0.036,43.984],[-0.234,43.899],[-0.195,43.882],[-0.192,43.81],[-0.227,43.808],[-0.194,43.737],[-0.282,43.643],[-0.243,43.585]]]}},{"type":"Feature","properties":{"c":"41","n":"Loir-et-Cher"},"geometry":{"type":"Polygon","coordinates":[[[0.841,48.103],[1.039,48.132],[0.992,48.097],[1.103,48.081],[1.21,47.969],[1.565,47.99],[1.525,47.942],[1.588,47.876],[1.535,47.84],[1.548,47.77],[1.711,47.732],[1.74,47.662],[2.203,47.678],[2.239,47.621],[2.12,47.583],[2.248,47.492],[2.244,47.415],[2.117,47.41],[2.139,47.285],[1.941,47.29],[1.873,47.205],[1.716,47.277],[1.592,47.277],[1.327,47.186],[1.223,47.294],[1.108,47.299],[1.094,47.429],[1.133,47.449],[1.033,47.607],[0.919,47.633],[0.864,47.6],[0.86,47.669],[0.581,47.712],[0.775,47.84],[0.757,47.891],[0.845,47.941],[0.841,48.021],[0.798,48.037],[0.841,48.103]]]}},{"type":"Feature","properties":{"c":"42","n":"Loire"},"geometry":{"type":"Polygon","coordinates":[[[3.9,46.276],[3.89,46.214],[3.982,46.176],[4.208,46.195],[4.282,46.157],[4.423,46.203],[4.411,46.137],[4.322,46.129],[4.254,46.053],[4.313,46.006],[4.249,45.995],[4.396,45.86],[4.349,45.771],[4.398,45.751],[4.366,45.671],[4.521,45.573],[4.672,45.57],[4.662,45.487],[4.739,45.487],[4.756,45.366],[4.541,45.235],[4.37,45.26],[4.346,45.362],[4.226,45.39],[4.016,45.329],[3.986,45.372],[3.897,45.357],[3.984,45.494],[3.691,45.792],[3.754,45.886],[3.694,45.931],[3.709,45.974],[3.828,45.999],[3.768,46.238],[3.9,46.276]]]}},{"type":"Feature","properties":{"c":"43","n":"Haute-Loire"},"geometry":{"type":"Polygon","coordinates":[[[3.68,45.384],[3.986,45.372],[4.016,45.329],[4.226,45.39],[4.346,45.362],[4.37,45.26],[4.49,45.225],[4.446,45.132],[4.377,45.144],[4.4,45.116],[4.346,45.07],[4.379,45.036],[4.297,45.017],[4.312,44.972],[4.222,44.961],[4.156,44.873],[4.034,44.871],[3.863,44.744],[3.626,44.88],[3.589,44.826],[3.478,44.81],[3.405,44.956],[3.3,45.032],[3.334,45.111],[3.288,45.12],[3.272,45.209],[3.1,45.316],[3.103,45.354],[3.356,45.423],[3.501,45.428],[3.619,45.338],[3.68,45.384]]]}},{"type":"Feature","properties":{"c":"44","n":"Loire-Atlantique"},"geometry":{"type":"Polygon","coordinates":[[[-2.458,47.448],[-2.313,47.464],[-2.261,47.514],[-2.154,47.496],[-2.099,47.534],[-2.075,47.652],[-1.656,47.711],[-1.465,47.835],[-1.246,47.777],[-1.255,47.734],[-1.195,47.722],[-1.138,47.62],[-1.007,47.589],[-1.053,47.564],[-1.044,47.506],[-0.967,47.493],[-0.95,47.404],[-1.336,47.319],[-1.181,47.241],[-1.163,47.185],[-1.242,47.101],[-1.117,47.04],[-1.268,47.085],[-1.379,47.031],[-1.373,46.952],[-1.458,46.926],[-1.5,47.041],[-1.555,47.015],[-1.501,46.884],[-1.549,46.86],[-1.72,46.885],[-2.053,47.094],[-2.227,47.131],[-2.167,47.166],[-2.187,47.281],[-2.302,47.236],[-2.514,47.285],[-2.559,47.375],[-2.458,47.448]]]}},{"type":"Feature","properties":{"c":"45","n":"Loiret"},"geometry":{"type":"Polygon","coordinates":[[[2.936,48.163],[2.971,48.152],[2.991,48.152],[3.029,48.133],[3.05,48.089],[3.05,48.072],[3.088,48.054],[3.104,48.014],[3.125,48.006],[3.128,47.971],[3.078,47.931],[3.065,47.931],[3.007,47.895],[3.005,47.864],[3.029,47.857],[3.03,47.835],[3.013,47.834],[3.028,47.801],[3.024,47.787],[2.988,47.786],[2.955,47.776],[2.95,47.766],[2.915,47.769],[2.857,47.761],[2.849,47.726],[2.859,47.711],[2.912,47.691],[2.918,47.67],[2.954,47.646],[2.936,47.637],[2.94,47.603],[2.962,47.577],[2.977,47.569],[2.959,47.557],[2.914,47.566],[2.891,47.553],[2.857,47.553],[2.849,47.538],[2.875,47.52],[2.835,47.509],[2.825,47.497],[2.797,47.497],[2.785,47.516],[2.767,47.525],[2.722,47.521],[2.727,47.499],[2.716,47.49],[2.684,47.483],[2.658,47.488],[2.656,47.51],[2.612,47.526],[2.617,47.541],[2.597,47.556],[2.573,47.56],[2.547,47.575],[2.499,47.568],[2.439,47.609],[2.373,47.586],[2.29,47.629],[2.239,47.621],[2.241,47.637],[2.22,47.668],[2.203,47.678],[2.149,47.67],[2.14,47.677],[2.071,47.682],[2.066,47.674],[2.008,47.677],[2.002,47.669],[1.943,47.66],[1.934,47.679],[1.87,47.674],[1.844,47.686],[1.845,47.657],[1.782,47.652],[1.74,47.662],[1.711,47.732],[1.675,47.739],[1.627,47.761],[1.609,47.734],[1.548,47.77],[1.571,47.787],[1.571,47.797],[1.534,47.821],[1.535,47.84],[1.558,47.848],[1.588,47.876],[1.581,47.902],[1.557,47.919],[1.525,47.929],[1.525,47.942],[1.565,47.974],[1.565,47.99],[1.52,47.982],[1.527,48.007],[1.513,48.029],[1.545,48.045],[1.594,48.031],[1.614,48.045],[1.625,48.067],[1.656,48.076],[1.679,48.066],[1.745,48.066],[1.866,48.084],[1.884,48.098],[1.901,48.13],[1.92,48.146],[1.903,48.153],[1.925,48.174],[1.951,48.19],[1.963,48.223],[1.965,48.255],[1.988,48.269],[1.994,48.287],[2.044,48.286],[2.053,48.295],[2.082,48.294],[2.156,48.304],[2.181,48.312],[2.202,48.345],[2.224,48.336],[2.238,48.316],[2.295,48.308],[2.313,48.331],[2.328,48.333],[2.363,48.31],[2.403,48.321],[2.421,48.299],[2.424,48.26],[2.453,48.25],[2.469,48.255],[2.507,48.226],[2.523,48.195],[2.509,48.183],[2.506,48.156],[2.483,48.165],[2.46,48.137],[2.49,48.127],[2.522,48.127],[2.538,48.14],[2.571,48.141],[2.603,48.131],[2.64,48.139],[2.663,48.122],[2.707,48.125],[2.72,48.137],[2.755,48.146],[2.741,48.16],[2.799,48.168],[2.798,48.141],[2.821,48.13],[2.868,48.156],[2.936,48.163]]]}},{"type":"Feature","properties":{"c":"46","n":"Lot"},"geometry":{"type":"Polygon","coordinates":[[[1.409,45.006],[1.626,45.034],[1.775,44.924],[2.063,44.977],[2.167,44.812],[2.147,44.721],[2.194,44.586],[2.057,44.583],[1.89,44.506],[1.84,44.476],[1.907,44.365],[1.882,44.34],[1.642,44.271],[1.571,44.302],[1.587,44.249],[1.542,44.228],[1.473,44.284],[1.357,44.204],[1.284,44.235],[1.298,44.295],[1.122,44.317],[1.081,44.354],[1.134,44.393],[1.064,44.379],[0.982,44.545],[1.316,44.74],[1.3,44.797],[1.44,44.875],[1.409,45.006]]]}},{"type":"Feature","properties":{"c":"47","n":"Lot-et-Garonne"},"geometry":{"type":"Polygon","coordinates":[[[0.297,44.762],[0.35,44.66],[0.418,44.646],[0.63,44.705],[0.827,44.692],[0.839,44.601],[0.991,44.637],[1.073,44.596],[0.982,44.545],[1.064,44.379],[0.898,44.381],[0.87,44.309],[0.95,44.275],[0.86,44.193],[0.888,44.149],[0.795,44.146],[0.677,44.027],[0.577,44.075],[0.382,44.006],[0.076,43.983],[0.136,44.124],[-0.129,44.152],[-0.141,44.226],[-0.033,44.272],[-0.079,44.354],[0.015,44.367],[-0.015,44.505],[0.183,44.661],[0.102,44.699],[0.297,44.762]]]}},{"type":"Feature","properties":{"c":"48","n":"Lozère"},"geometry":{"type":"Polygon","coordinates":[[[3.361,44.971],[3.478,44.81],[3.589,44.826],[3.626,44.88],[3.863,44.744],[3.998,44.46],[3.886,44.388],[3.973,44.253],[3.953,44.171],[3.797,44.127],[3.638,44.176],[3.633,44.121],[3.546,44.114],[3.358,44.198],[3.207,44.19],[3.224,44.23],[3.124,44.26],[3.135,44.454],[2.982,44.645],[3.105,44.887],[3.182,44.864],[3.361,44.971]]]}},{"type":"Feature","properties":{"c":"49","n":"Maine-et-Loire"},"geometry":{"type":"Polygon","coordinates":[[[-1.255,47.734],[-1.238,47.81],[-0.978,47.762],[-0.96,47.796],[-0.654,47.733],[-0.51,47.786],[-0.202,47.725],[-0.193,47.648],[-0.005,47.648],[0.235,47.578],[0.183,47.38],[0.079,47.284],[0.054,47.164],[-0.011,47.158],[-0.044,47.093],[-0.128,47.054],[-0.185,47.108],[-0.495,47.082],[-0.616,46.993],[-0.892,46.976],[-1.144,47.025],[-1.116,47.063],[-1.242,47.101],[-1.163,47.185],[-1.181,47.241],[-1.344,47.301],[-0.951,47.384],[-0.967,47.493],[-1.044,47.506],[-1.053,47.564],[-1.007,47.589],[-1.138,47.62],[-1.195,47.722],[-1.255,47.734]]]}},{"type":"Feature","properties":{"c":"50","n":"Manche"},"geometry":{"type":"Polygon","coordinates":[[[-1.12,49.356],[-1.14,49.297],[-1.079,49.235],[-0.896,49.198],[-0.937,49.162],[-0.862,49.035],[-1.154,48.822],[-0.841,48.752],[-0.735,48.684],[-0.773,48.657],[-0.752,48.601],[-0.86,48.501],[-1.207,48.542],[-1.429,48.463],[-1.571,48.626],[-1.393,48.651],[-1.56,48.735],[-1.605,48.838],[-1.543,48.931],[-1.609,49.079],[-1.589,49.233],[-1.632,49.214],[-1.807,49.372],[-1.886,49.54],[-1.845,49.619],[-1.946,49.674],[-1.942,49.726],[-1.625,49.646],[-1.268,49.695],[-1.229,49.609],[-1.306,49.539],[-1.12,49.356]]]}},{"type":"Feature","properties":{"c":"51","n":"Marne"},"geometry":{"type":"Polygon","coordinates":[[[4.048,49.406],[4.248,49.382],[4.419,49.285],[4.576,49.297],[4.636,49.232],[4.971,49.236],[4.993,49.21],[4.94,49.185],[5.006,49.06],[4.968,49.023],[5.036,49.024],[5.005,48.984],[5.038,48.973],[4.916,48.9],[4.936,48.841],[4.89,48.798],[5.012,48.707],[4.782,48.67],[4.851,48.64],[4.769,48.589],[4.799,48.53],[4.403,48.561],[4.315,48.616],[4.303,48.712],[4.08,48.701],[3.823,48.516],[3.644,48.536],[3.441,48.664],[3.47,48.738],[3.409,48.784],[3.678,49.017],[3.588,49.034],[3.639,49.081],[3.61,49.136],[3.749,49.157],[3.663,49.209],[3.644,49.313],[3.848,49.364],[3.865,49.405],[4.035,49.36],[4.048,49.406]]]}},{"type":"Feature","properties":{"c":"52","n":"Haute-Marne"},"geometry":{"type":"Polygon","coordinates":[[[4.67,48.532],[4.799,48.53],[4.769,48.589],[4.851,48.64],[4.782,48.67],[4.988,48.684],[5.014,48.61],[5.05,48.631],[5.47,48.421],[5.409,48.383],[5.442,48.38],[5.418,48.34],[5.522,48.341],[5.719,48.213],[5.629,48.084],[5.778,48.031],[5.787,47.953],[5.85,47.963],[5.891,47.911],[5.682,47.806],[5.69,47.685],[5.406,47.673],[5.355,47.591],[5.253,47.577],[5.178,47.681],[5.128,47.648],[5.03,47.709],[4.96,47.697],[4.918,47.777],[4.994,47.82],[4.902,47.921],[4.829,47.915],[4.866,47.941],[4.785,47.969],[4.789,48.008],[4.704,48.02],[4.731,48.118],[4.836,48.109],[4.858,48.269],[4.814,48.323],[4.841,48.339],[4.636,48.457],[4.67,48.532]]]}},{"type":"Feature","properties":{"c":"53","n":"Mayenne"},"geometry":{"type":"Polygon","coordinates":[[[-1.07,48.508],[-0.86,48.501],[-0.757,48.437],[-0.666,48.486],[-0.651,48.444],[-0.505,48.506],[-0.272,48.507],[-0.207,48.563],[-0.145,48.528],[-0.144,48.455],[-0.052,48.453],[-0.055,48.382],[-0.156,48.339],[-0.147,48.205],[-0.25,48.157],[-0.231,48.059],[-0.34,48.012],[-0.283,47.958],[-0.407,47.911],[-0.374,47.858],[-0.448,47.832],[-0.388,47.805],[-0.382,47.761],[-0.51,47.786],[-0.654,47.733],[-0.96,47.796],[-0.978,47.762],[-1.153,47.778],[-1.238,47.81],[-1.154,47.966],[-1.018,48.012],[-1.102,48.262],[-1.045,48.328],[-1.07,48.508]]]}},{"type":"Feature","properties":{"c":"54","n":"Meurthe-et-Moselle"},"geometry":{"type":"Polygon","coordinates":[[[5.471,49.497],[5.663,49.553],[5.837,49.542],[5.939,49.475],[5.912,49.407],[6.029,49.248],[5.983,49.187],[6.026,49.165],[5.981,49.144],[6.005,49.114],[5.925,49.092],[6.043,48.977],[6.272,48.933],[6.327,48.905],[6.289,48.843],[6.371,48.785],[6.864,48.62],[6.93,48.636],[7.123,48.514],[6.815,48.399],[6.624,48.473],[6.584,48.417],[6.301,48.431],[6.147,48.404],[6.117,48.354],[5.96,48.351],[5.936,48.403],[5.859,48.416],[5.888,48.494],[5.787,48.483],[5.776,48.541],[5.716,48.561],[5.772,48.62],[5.714,48.745],[5.781,48.835],[5.747,48.915],[5.847,48.952],[5.803,48.986],[5.854,49.042],[5.818,49.111],[5.747,49.125],[5.766,49.198],[5.725,49.196],[5.721,49.248],[5.768,49.303],[5.635,49.437],[5.466,49.395],[5.508,49.421],[5.471,49.497]]]}},{"type":"Feature","properties":{"c":"55","n":"Meuse"},"geometry":{"type":"Polygon","coordinates":[[[4.951,49.237],[5.049,49.285],[5.026,49.336],[5.104,49.39],[5.062,49.499],[5.118,49.593],[5.263,49.542],[5.394,49.617],[5.508,49.421],[5.466,49.395],[5.692,49.415],[5.768,49.303],[5.721,49.248],[5.725,49.196],[5.766,49.198],[5.747,49.125],[5.818,49.111],[5.854,49.042],[5.803,48.986],[5.847,48.952],[5.747,48.915],[5.791,48.887],[5.714,48.745],[5.772,48.62],[5.719,48.59],[5.776,48.541],[5.739,48.466],[5.445,48.425],[5.05,48.631],[4.995,48.622],[5.009,48.741],[4.89,48.798],[4.936,48.841],[4.916,48.9],[5.038,48.973],[5.005,48.984],[5.036,49.024],[4.968,49.023],[5.006,49.06],[4.94,49.185],[4.993,49.21],[4.951,49.237]]]}},{"type":"Feature","properties":{"c":"56","n":"Morbihan"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-3.429,47.642],[-3.462,47.62],[-3.508,47.641],[-3.429,47.642]]],[[[-3.261,47.372],[-3.14,47.33],[-3.058,47.312],[-3.221,47.295],[-3.261,47.372]]],[[[-3.523,47.849],[-3.488,47.824],[-3.404,47.866],[-3.392,47.957],[-3.64,47.985],[-3.716,48.142],[-3.48,48.186],[-3.272,48.14],[-3.041,48.203],[-2.758,48.111],[-2.668,48.133],[-2.671,48.05],[-2.628,48.034],[-2.548,48.077],[-2.534,48.157],[-2.287,48.134],[-2.255,48.066],[-2.17,48.064],[-2.283,47.991],[-2.144,47.983],[-2.079,47.92],[-2.116,47.881],[-2.091,47.843],[-2.036,47.832],[-2.128,47.761],[-2.059,47.738],[-2.131,47.722],[-2.099,47.534],[-2.479,47.443],[-2.502,47.49],[-2.441,47.496],[-2.518,47.526],[-2.652,47.539],[-2.681,47.496],[-2.795,47.486],[-2.913,47.543],[-2.734,47.552],[-2.755,47.636],[-3.123,47.57],[-3.094,47.482],[-3.129,47.474],[-3.14,47.58],[-3.21,47.641],[-3.126,47.723],[-3.176,47.735],[-3.215,47.645],[-3.349,47.729],[-3.453,47.695],[-3.521,47.758],[-3.523,47.849]]]]}},{"type":"Feature","properties":{"c":"57","n":"Moselle"},"geometry":{"type":"Polygon","coordinates":[[[5.893,49.497],[5.972,49.491],[5.983,49.451],[6.256,49.51],[6.47,49.463],[6.587,49.385],[6.568,49.345],[6.739,49.164],[6.835,49.151],[6.835,49.211],[6.935,49.222],[7.034,49.19],[7.054,49.113],[7.283,49.117],[7.445,49.184],[7.64,49.049],[7.533,48.934],[7.452,48.968],[7.327,48.943],[7.068,49.067],[6.965,48.905],[7.081,48.864],[7.055,48.814],[7.088,48.792],[7.196,48.84],[7.306,48.769],[7.242,48.692],[7.304,48.66],[7.256,48.589],[7.168,48.528],[7.079,48.536],[6.93,48.636],[6.864,48.62],[6.371,48.785],[6.289,48.843],[6.327,48.905],[6.043,48.977],[5.925,49.092],[6.005,49.114],[5.981,49.144],[6.026,49.165],[5.983,49.187],[6.029,49.248],[5.944,49.335],[5.939,49.475],[5.893,49.497]]]}},{"type":"Feature","properties":{"c":"58","n":"Nièvre"},"geometry":{"type":"Polygon","coordinates":[[[2.931,47.442],[2.857,47.553],[3.102,47.588],[3.165,47.518],[3.34,47.478],[3.488,47.494],[3.492,47.56],[3.58,47.465],[3.741,47.397],[3.818,47.38],[3.852,47.436],[3.893,47.41],[3.872,47.367],[3.944,47.38],[3.999,47.313],[4.125,47.336],[4.135,47.237],[4.231,47.199],[4.21,47.155],[4.061,47.121],[4.055,47.013],[3.995,46.985],[4.039,46.985],[4.037,46.918],[4.101,46.859],[4.056,46.843],[4.063,46.789],[3.797,46.702],[3.736,46.752],[3.576,46.75],[3.598,46.724],[3.546,46.678],[3.455,46.652],[3.434,46.712],[3.197,46.68],[3.049,46.758],[3.076,47.019],[3.023,47.063],[2.983,47.26],[2.877,47.322],[2.931,47.442]]]}},{"type":"Feature","properties":{"c":"59","n":"Nord"},"geometry":{"type":"MultiPolygon","coordinates":[[[[3.004,50.15],[3.094,50.162],[2.999,50.119],[3.004,50.15]]],[[[2.068,51.007],[2.546,51.088],[2.633,50.946],[2.59,50.919],[2.635,50.813],[2.718,50.813],[2.898,50.694],[3.022,50.772],[3.152,50.782],[3.258,50.701],[3.287,50.528],[3.607,50.497],[3.71,50.303],[3.747,50.351],[4.027,50.357],[4.124,50.274],[4.208,50.273],[4.127,50.135],[4.197,50.135],[4.228,50.08],[4.087,49.969],[3.979,50.003],[3.99,50.041],[3.903,50.018],[3.715,50.069],[3.614,50.025],[3.118,50.028],[3.092,50.121],[3.188,50.229],[3.019,50.264],[3.084,50.311],[2.99,50.395],[3.076,50.441],[2.965,50.513],[2.802,50.535],[2.789,50.583],[2.87,50.631],[2.809,50.669],[2.726,50.614],[2.383,50.672],[2.341,50.741],[2.411,50.767],[2.252,50.788],[2.068,51.007]]]]}},{"type":"Feature","properties":{"c":"60","n":"Oise"},"geometry":{"type":"Polygon","coordinates":[[[1.784,49.758],[1.894,49.699],[2.316,49.69],[2.65,49.572],[2.688,49.625],[2.798,49.618],[2.801,49.661],[2.916,49.703],[3.118,49.706],[3.094,49.623],[3.14,49.576],[3.096,49.518],[3.163,49.441],[3.101,49.439],[3.075,49.349],[2.965,49.322],[3.035,49.287],[3.04,49.228],[2.959,49.226],[3.14,49.153],[3.048,49.086],[2.754,49.061],[2.311,49.186],[2.252,49.153],[2.075,49.209],[1.742,49.18],[1.71,49.264],[1.803,49.272],[1.714,49.409],[1.79,49.503],[1.719,49.508],[1.748,49.538],[1.709,49.646],[1.752,49.681],[1.69,49.695],[1.784,49.758]]]}},{"type":"Feature","properties":{"c":"61","n":"Orne"},"geometry":{"type":"Polygon","coordinates":[[[-0.841,48.752],[-0.694,48.847],[-0.431,48.874],[-0.346,48.822],[-0.329,48.858],[-0.146,48.834],[0.128,48.952],[0.377,48.973],[0.42,48.888],[0.578,48.894],[0.608,48.832],[0.758,48.768],[0.764,48.675],[0.967,48.524],[0.958,48.443],[0.909,48.37],[0.769,48.322],[0.83,48.214],[0.764,48.182],[0.653,48.264],[0.536,48.25],[0.488,48.308],[0.406,48.315],[0.382,48.425],[0.3,48.481],[-0.045,48.38],[-0.052,48.453],[-0.144,48.455],[-0.145,48.528],[-0.234,48.562],[-0.272,48.507],[-0.505,48.506],[-0.651,48.444],[-0.666,48.486],[-0.757,48.437],[-0.86,48.501],[-0.774,48.563],[-0.735,48.684],[-0.841,48.752]]]}},{"type":"Feature","properties":{"c":"62","n":"Pas-de-Calais"},"geometry":{"type":"Polygon","coordinates":[[[2.068,51.007],[2.252,50.788],[2.411,50.767],[2.341,50.741],[2.383,50.672],[2.726,50.614],[2.809,50.669],[2.87,50.631],[2.789,50.583],[2.802,50.535],[2.965,50.513],[3.076,50.441],[2.99,50.395],[3.084,50.311],[3.019,50.264],[3.188,50.229],[3.131,50.199],[3.09,50.054],[2.917,50.036],[2.858,50.077],[2.763,50.039],[2.763,50.11],[2.557,50.142],[2.43,50.088],[2.375,50.109],[2.496,50.195],[2.452,50.226],[2.086,50.201],[1.938,50.33],[1.779,50.362],[1.671,50.331],[1.556,50.398],[1.585,50.537],[1.619,50.535],[1.561,50.7],[1.604,50.763],[1.584,50.872],[2.068,51.007]],[[3.094,50.162],[3.004,50.15],[2.999,50.119],[3.094,50.162]]]}},{"type":"Feature","properties":{"c":"63","n":"Puy-de-Dôme"},"geometry":{"type":"Polygon","coordinates":[[[2.565,46.143],[2.641,46.118],[2.732,46.223],[2.81,46.196],[2.891,46.254],[2.937,46.243],[2.911,46.177],[3.016,46.102],[3.419,46.074],[3.481,46.014],[3.601,46.015],[3.754,45.886],[3.691,45.792],[3.823,45.632],[3.954,45.556],[3.973,45.461],[3.897,45.357],[3.68,45.384],[3.619,45.338],[3.501,45.428],[3.306,45.42],[3.018,45.287],[2.886,45.383],[2.715,45.382],[2.676,45.439],[2.508,45.478],[2.516,45.553],[2.464,45.595],[2.521,45.707],[2.388,45.827],[2.611,45.971],[2.565,46.143]]]}},{"type":"Feature","properties":{"c":"64","n":"Pyrénées-Atlantiques"},"geometry":{"type":"Polygon","coordinates":[[[-0.452,43.55],[-0.097,43.582],[-0.04,43.513],[-0.07,43.433],[0.01,43.422],[0.03,43.346],[-0.046,43.301],[-0.017,43.27],[-0.068,43.177],[-0.118,43.18],[-0.2,43.043],[-0.287,43.006],[-0.313,42.849],[-0.393,42.8],[-0.51,42.825],[-0.571,42.783],[-0.725,42.891],[-0.752,42.967],[-0.946,42.954],[-1.264,43.045],[-1.309,43.069],[-1.28,43.118],[-1.346,43.091],[-1.355,43.028],[-1.441,43.046],[-1.471,43.092],[-1.415,43.127],[-1.383,43.253],[-1.505,43.293],[-1.609,43.252],[-1.623,43.301],[-1.73,43.296],[-1.787,43.351],[-1.477,43.539],[-1.368,43.495],[-1.171,43.546],[-1.132,43.511],[-1.163,43.492],[-0.768,43.579],[-0.601,43.538],[-0.45,43.596],[-0.452,43.55]],[[-0.103,43.359],[-0.11,43.313],[-0.075,43.307],[-0.062,43.347],[-0.103,43.359]],[[-0.141,43.272],[-0.08,43.262],[-0.112,43.31],[-0.141,43.272]]]}},{"type":"Feature","properties":{"c":"65","n":"Hautes-Pyrénées"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-0.08,43.262],[-0.141,43.272],[-0.112,43.31],[-0.08,43.262]]],[[[-0.075,43.307],[-0.083,43.371],[-0.062,43.347],[-0.075,43.307]]],[[[-0.097,43.582],[-0.016,43.605],[0.016,43.543],[0.112,43.517],[0.182,43.371],[0.636,43.3],[0.442,43.131],[0.557,43.066],[0.541,43.002],[0.608,43.034],[0.646,42.962],[0.56,42.861],[0.477,42.878],[0.478,42.7],[0.36,42.723],[0.293,42.675],[0.176,42.737],[-0.06,42.693],[-0.16,42.797],[-0.313,42.849],[-0.287,43.006],[-0.2,43.043],[-0.118,43.18],[-0.068,43.177],[-0.017,43.27],[-0.046,43.301],[0.03,43.346],[0.01,43.422],[-0.07,43.433],[-0.04,43.513],[-0.097,43.582]]]]}},{"type":"Feature","properties":{"c":"66","n":"Pyrénées-Orientales"},"geometry":{"type":"Polygon","coordinates":[[[1.997,42.66],[2.357,42.731],[2.327,42.837],[2.739,42.837],[2.865,42.918],[3.044,42.838],[3.05,42.55],[3.138,42.515],[3.174,42.436],[2.947,42.482],[2.674,42.405],[2.672,42.341],[2.54,42.334],[2.257,42.438],[1.986,42.362],[1.935,42.454],[1.731,42.493],[1.755,42.565],[1.972,42.617],[1.997,42.66]],[[1.987,42.476],[1.96,42.453],[2.013,42.448],[1.987,42.476]]]}},{"type":"Feature","properties":{"c":"67","n":"Bas-Rhin"},"geometry":{"type":"Polygon","coordinates":[[[7.635,49.054],[7.935,49.058],[8.233,48.967],[8.096,48.81],[7.84,48.641],[7.745,48.336],[7.577,48.12],[7.275,48.305],[7.079,48.351],[7.123,48.514],[7.064,48.523],[7.256,48.589],[7.304,48.66],[7.242,48.692],[7.306,48.769],[7.196,48.84],[7.088,48.792],[7.055,48.814],[7.081,48.864],[6.956,48.922],[7.032,48.956],[7.104,49.074],[7.131,49.005],[7.533,48.934],[7.635,49.054]]]}},{"type":"Feature","properties":{"c":"68","n":"Haut-Rhin"},"geometry":{"type":"Polygon","coordinates":[[[7.198,48.31],[7.477,48.204],[7.477,48.157],[7.577,48.12],[7.572,48.03],[7.622,47.972],[7.514,47.703],[7.585,47.577],[7.381,47.432],[7.171,47.444],[7.187,47.491],[7.005,47.619],[7.037,47.722],[6.848,47.802],[6.92,47.85],[6.943,47.998],[7.198,48.31]]]}},{"type":"Feature","properties":{"c":"69","n":"Rhône"},"geometry":{"type":"Polygon","coordinates":[[[4.388,46.22],[4.406,46.296],[4.619,46.265],[4.689,46.301],[4.731,46.178],[4.802,46.157],[4.748,46.092],[4.737,45.938],[4.881,45.897],[4.918,45.807],[5.101,45.813],[5.068,45.765],[5.159,45.709],[5.038,45.615],[4.828,45.588],[4.868,45.523],[4.776,45.454],[4.662,45.487],[4.672,45.57],[4.521,45.573],[4.41,45.632],[4.366,45.671],[4.398,45.751],[4.349,45.771],[4.396,45.86],[4.249,45.995],[4.313,46.006],[4.254,46.053],[4.322,46.129],[4.439,46.168],[4.388,46.22]]]}},{"type":"Feature","properties":{"c":"70","n":"Haute-Saône"},"geometry":{"type":"Polygon","coordinates":[[[5.682,47.806],[6.131,48.024],[6.168,47.952],[6.366,47.962],[6.476,47.891],[6.607,47.943],[6.824,47.813],[6.758,47.748],[6.807,47.563],[6.581,47.544],[6.554,47.493],[6.334,47.506],[6.256,47.425],[6.031,47.338],[5.574,47.254],[5.472,47.317],[5.497,47.39],[5.377,47.465],[5.486,47.527],[5.478,47.609],[5.373,47.618],[5.406,47.673],[5.69,47.685],[5.682,47.806]]]}},{"type":"Feature","properties":{"c":"71","n":"Saône-et-Loire"},"geometry":{"type":"Polygon","coordinates":[[[4.061,47.121],[4.21,47.155],[4.402,47.083],[4.685,46.901],[4.896,46.966],[5.255,46.98],[5.329,46.89],[5.459,46.855],[5.329,46.813],[5.441,46.638],[5.359,46.523],[5.416,46.473],[5.311,46.447],[5.173,46.513],[4.936,46.514],[4.757,46.172],[4.68,46.259],[4.708,46.285],[4.655,46.303],[4.619,46.265],[4.406,46.296],[4.388,46.22],[4.282,46.157],[3.89,46.214],[3.914,46.297],[3.987,46.319],[3.998,46.465],[3.742,46.54],[3.629,46.749],[3.826,46.704],[4.063,46.789],[4.056,46.843],[4.101,46.859],[4.037,46.918],[4.039,46.985],[3.995,46.985],[4.055,47.013],[4.061,47.121]]]}},{"type":"Feature","properties":{"c":"72","n":"Sarthe"},"geometry":{"type":"Polygon","coordinates":[[[-0.156,48.339],[0.063,48.383],[0.218,48.474],[0.356,48.458],[0.406,48.315],[0.912,48.149],[0.801,48.072],[0.845,47.941],[0.757,47.891],[0.775,47.84],[0.581,47.712],[0.615,47.683],[0.365,47.626],[0.378,47.569],[-0.193,47.648],[-0.22,47.69],[-0.182,47.713],[-0.375,47.739],[-0.388,47.805],[-0.448,47.832],[-0.374,47.858],[-0.396,47.926],[-0.283,47.958],[-0.34,48.012],[-0.231,48.059],[-0.25,48.157],[-0.147,48.205],[-0.156,48.339]]]}},{"type":"Feature","properties":{"c":"73","n":"Savoie"},"geometry":{"type":"Polygon","coordinates":[[[6.803,45.778],[6.848,45.689],[7.001,45.64],[7.0,45.504],[7.184,45.407],[7.114,45.329],[7.138,45.257],[6.966,45.208],[6.894,45.137],[6.768,45.16],[6.511,45.109],[6.486,45.056],[6.144,45.155],[6.132,45.288],[6.195,45.352],[6.133,45.433],[5.966,45.492],[5.915,45.476],[5.91,45.39],[5.74,45.437],[5.623,45.604],[5.783,45.744],[5.831,45.938],[5.913,45.804],[6.043,45.739],[6.143,45.762],[6.24,45.685],[6.329,45.693],[6.515,45.904],[6.692,45.727],[6.803,45.778]]]}},{"type":"Feature","properties":{"c":"74","n":"Haute-Savoie"},"geometry":{"type":"Polygon","coordinates":[[[6.803,45.778],[6.692,45.727],[6.515,45.904],[6.329,45.693],[6.189,45.703],[6.143,45.762],[6.043,45.739],[5.874,45.843],[5.811,46.078],[6.277,46.216],[6.307,46.255],[6.238,46.277],[6.304,46.366],[6.39,46.34],[6.513,46.405],[6.79,46.393],[6.784,46.333],[6.865,46.283],[6.797,46.139],[6.898,46.123],[6.873,46.052],[6.952,46.05],[7.044,45.924],[6.94,45.847],[6.819,45.836],[6.803,45.778]]]}},{"type":"Feature","properties":{"c":"75","n":"Paris"},"geometry":{"type":"Polygon","coordinates":[[[2.416,48.849],[2.462,48.843],[2.463,48.819],[2.438,48.818],[2.401,48.829],[2.364,48.816],[2.332,48.817],[2.224,48.854],[2.232,48.869],[2.258,48.88],[2.277,48.878],[2.32,48.9],[2.385,48.902],[2.414,48.871],[2.416,48.849]]]}},{"type":"Feature","properties":{"c":"76","n":"Seine-Maritime"},"geometry":{"type":"Polygon","coordinates":[[[1.106,49.937],[1.459,50.062],[1.678,49.918],[1.784,49.758],[1.69,49.695],[1.752,49.681],[1.709,49.646],[1.748,49.538],[1.719,49.508],[1.79,49.503],[1.714,49.409],[1.378,49.457],[1.272,49.346],[1.16,49.342],[1.013,49.252],[0.862,49.327],[0.921,49.339],[0.918,49.385],[0.804,49.417],[0.665,49.402],[0.49,49.484],[0.192,49.451],[0.07,49.506],[0.192,49.706],[0.573,49.85],[1.106,49.937]]]}},{"type":"Feature","properties":{"c":"77","n":"Seine-et-Marne"},"geometry":{"type":"Polygon","coordinates":[[[2.572,48.692],[2.569,48.707],[2.585,48.727],[2.585,48.742],[2.607,48.774],[2.592,48.807],[2.593,48.826],[2.568,48.866],[2.587,48.894],[2.592,48.925],[2.589,48.954],[2.572,48.969],[2.58,48.992],[2.553,49.01],[2.548,49.023],[2.588,49.05],[2.572,49.061],[2.591,49.08],[2.633,49.108],[2.673,49.091],[2.707,49.066],[2.754,49.061],[2.787,49.075],[2.792,49.09],[2.845,49.085],[2.856,49.07],[2.895,49.077],[2.902,49.085],[2.975,49.075],[3.009,49.092],[3.048,49.086],[3.072,49.118],[3.165,49.1],[3.154,49.083],[3.182,49.061],[3.168,49.017],[3.252,48.972],[3.268,48.938],[3.305,48.949],[3.313,48.921],[3.33,48.909],[3.366,48.923],[3.383,48.889],[3.38,48.875],[3.405,48.864],[3.452,48.856],[3.461,48.839],[3.485,48.852],[3.485,48.825],[3.432,48.812],[3.443,48.786],[3.409,48.784],[3.396,48.759],[3.43,48.757],[3.444,48.737],[3.47,48.738],[3.464,48.707],[3.469,48.686],[3.441,48.664],[3.46,48.653],[3.517,48.643],[3.519,48.633],[3.556,48.62],[3.504,48.605],[3.498,48.59],[3.466,48.57],[3.48,48.545],[3.459,48.531],[3.423,48.534],[3.405,48.528],[3.435,48.498],[3.388,48.48],[3.406,48.452],[3.392,48.424],[3.422,48.413],[3.415,48.39],[3.383,48.4],[3.367,48.394],[3.365,48.372],[3.282,48.378],[3.254,48.365],[3.233,48.37],[3.202,48.364],[3.14,48.373],[3.099,48.358],[3.05,48.36],[3.037,48.34],[3.042,48.329],[3.016,48.308],[3.044,48.272],[3.005,48.208],[2.974,48.206],[2.971,48.194],[2.935,48.179],[2.936,48.163],[2.868,48.156],[2.821,48.13],[2.798,48.141],[2.799,48.168],[2.741,48.16],[2.755,48.146],[2.72,48.137],[2.707,48.125],[2.663,48.122],[2.64,48.139],[2.603,48.131],[2.571,48.141],[2.538,48.14],[2.522,48.127],[2.49,48.127],[2.46,48.137],[2.483,48.165],[2.506,48.156],[2.509,48.183],[2.523,48.195],[2.507,48.226],[2.469,48.255],[2.453,48.25],[2.424,48.26],[2.421,48.299],[2.403,48.321],[2.426,48.337],[2.43,48.362],[2.522,48.405],[2.527,48.416],[2.508,48.43],[2.502,48.485],[2.515,48.506],[2.5,48.525],[2.52,48.563],[2.518,48.583],[2.544,48.604],[2.526,48.613],[2.534,48.657],[2.545,48.671],[2.585,48.679],[2.572,48.692]]]}},{"type":"Feature","properties":{"c":"78","n":"Yvelines"},"geometry":{"type":"Polygon","coordinates":[[[2.201,48.909],[2.168,48.895],[2.153,48.873],[2.146,48.836],[2.152,48.817],[2.177,48.814],[2.183,48.797],[2.203,48.798],[2.227,48.776],[2.203,48.771],[2.182,48.758],[2.151,48.754],[2.135,48.737],[2.098,48.734],[2.11,48.714],[2.082,48.685],[2.046,48.688],[2.018,48.642],[2.06,48.618],[2.035,48.603],[2.036,48.589],[2.017,48.569],[2.018,48.558],[1.979,48.554],[1.938,48.563],[1.934,48.548],[1.967,48.533],[1.946,48.516],[1.933,48.482],[1.915,48.474],[1.922,48.458],[1.906,48.44],[1.872,48.44],[1.845,48.449],[1.832,48.468],[1.803,48.473],[1.777,48.509],[1.776,48.528],[1.787,48.554],[1.765,48.569],[1.709,48.578],[1.702,48.585],[1.715,48.614],[1.666,48.614],[1.652,48.638],[1.603,48.662],[1.612,48.689],[1.58,48.702],[1.626,48.748],[1.588,48.774],[1.576,48.791],[1.591,48.815],[1.577,48.844],[1.582,48.855],[1.546,48.872],[1.56,48.882],[1.539,48.907],[1.539,48.922],[1.507,48.928],[1.497,48.98],[1.477,48.979],[1.477,49.017],[1.458,49.026],[1.447,49.045],[1.461,49.063],[1.485,49.052],[1.538,49.072],[1.557,49.07],[1.602,49.085],[1.609,49.078],[1.674,49.078],[1.694,49.057],[1.723,49.045],[1.76,49.063],[1.794,49.058],[1.797,49.072],[1.83,49.075],[1.865,49.057],[1.851,49.033],[1.869,49.018],[1.891,49.039],[1.912,49.042],[1.938,49.022],[1.992,49.021],[2.023,48.998],[2.085,49.015],[2.127,49.01],[2.121,48.993],[2.155,48.986],[2.176,48.972],[2.177,48.954],[2.206,48.95],[2.201,48.909]]]}},{"type":"Feature","properties":{"c":"79","n":"Deux-Sèvres"},"geometry":{"type":"Polygon","coordinates":[[[-0.892,46.976],[-0.616,46.993],[-0.495,47.082],[-0.185,47.108],[-0.152,47.101],[-0.178,47.07],[-0.102,47.065],[-0.038,46.989],[-0.027,46.88],[0.026,46.853],[-0.046,46.832],[-0.015,46.756],[0.038,46.732],[-0.065,46.632],[0.023,46.615],[-0.042,46.47],[0.033,46.328],[0.175,46.332],[0.108,46.186],[0.22,46.158],[0.197,46.096],[-0.032,46.056],[-0.041,45.993],[-0.103,45.97],[-0.282,46.08],[-0.62,46.138],[-0.751,46.245],[-0.75,46.304],[-0.538,46.386],[-0.641,46.416],[-0.614,46.62],[-0.727,46.768],[-0.709,46.821],[-0.832,46.885],[-0.892,46.976]]]}},{"type":"Feature","properties":{"c":"80","n":"Somme"},"geometry":{"type":"Polygon","coordinates":[[[1.382,50.066],[1.512,50.202],[1.684,50.183],[1.549,50.26],[1.551,50.35],[1.779,50.362],[1.938,50.33],[2.086,50.201],[2.452,50.226],[2.496,50.195],[2.375,50.109],[2.43,50.088],[2.481,50.138],[2.692,50.092],[2.73,50.126],[2.782,50.091],[2.763,50.039],[2.858,50.077],[2.917,50.036],[3.09,50.054],[3.177,49.985],[3.056,49.832],[3.118,49.706],[2.916,49.703],[2.801,49.661],[2.798,49.618],[2.688,49.625],[2.65,49.572],[2.316,49.69],[1.838,49.708],[1.678,49.918],[1.459,50.062],[1.382,50.066]]]}},{"type":"Feature","properties":{"c":"81","n":"Tarn"},"geometry":{"type":"Polygon","coordinates":[[[1.659,44.116],[2.15,44.2],[2.238,44.159],[2.201,44.145],[2.285,44.145],[2.46,44.051],[2.629,43.78],[2.738,43.729],[2.921,43.736],[2.92,43.662],[2.755,43.614],[2.645,43.655],[2.616,43.567],[2.665,43.466],[2.608,43.433],[2.265,43.454],[2.215,43.384],[2.071,43.406],[2.014,43.45],[2.038,43.507],[1.917,43.502],[1.688,43.631],[1.731,43.658],[1.664,43.694],[1.707,43.712],[1.59,43.815],[1.539,43.946],[1.691,44.024],[1.659,44.116]]]}},{"type":"Feature","properties":{"c":"82","n":"Tarn-et-Garonne"},"geometry":{"type":"Polygon","coordinates":[[[0.898,44.381],[1.134,44.393],[1.081,44.354],[1.122,44.317],[1.298,44.295],[1.284,44.235],[1.357,44.204],[1.473,44.284],[1.542,44.228],[1.587,44.249],[1.571,44.302],[1.642,44.271],[1.882,44.34],[1.869,44.292],[1.97,44.276],[1.904,44.194],[1.99,44.149],[1.659,44.116],[1.704,44.044],[1.539,43.946],[1.574,43.92],[1.375,43.884],[1.297,43.847],[1.36,43.817],[1.267,43.783],[1.158,43.818],[0.923,43.792],[0.89,43.903],[0.76,43.945],[0.858,44.035],[0.764,44.03],[0.738,44.075],[0.795,44.146],[0.888,44.149],[0.86,44.193],[0.95,44.275],[0.87,44.309],[0.898,44.381]]]}},{"type":"Feature","properties":{"c":"83","n":"Var"},"geometry":{"type":"MultiPolygon","coordinates":[[[[6.435,43.016],[6.47,43.045],[6.49,43.043],[6.47,43.016],[6.435,43.016]]],[[[6.397,42.993],[6.383,43.012],[6.421,43.014],[6.397,42.993]]],[[[6.244,43.02],[6.209,42.983],[6.164,43.001],[6.202,43.001],[6.244,43.02]]],[[[5.754,43.725],[5.938,43.75],[6.022,43.668],[6.212,43.798],[6.384,43.734],[6.414,43.792],[6.62,43.806],[6.657,43.749],[6.754,43.738],[6.799,43.628],[6.908,43.599],[6.884,43.503],[6.934,43.48],[6.859,43.415],[6.734,43.406],[6.71,43.345],[6.584,43.277],[6.697,43.266],[6.62,43.161],[6.556,43.188],[6.405,43.149],[6.366,43.089],[6.208,43.116],[6.157,43.028],[6.126,43.078],[5.921,43.124],[5.829,43.049],[5.814,43.107],[5.672,43.179],[5.684,43.236],[5.761,43.267],[5.681,43.321],[5.683,43.399],[5.787,43.415],[5.699,43.482],[5.723,43.548],[5.656,43.577],[5.7,43.642],[5.799,43.661],[5.754,43.725]]]]}},{"type":"Feature","properties":{"c":"84","n":"Vaucluse"},"geometry":{"type":"MultiPolygon","coordinates":[[[[4.893,44.365],[4.989,44.423],[5.052,44.365],[4.979,44.297],[4.889,44.304],[4.893,44.365]]],[[[4.722,44.187],[4.651,44.33],[4.805,44.304],[4.827,44.228],[5.173,44.309],[5.155,44.231],[5.354,44.213],[5.383,44.155],[5.499,44.116],[5.503,44.063],[5.545,44.07],[5.512,43.946],[5.606,43.916],[5.545,43.818],[5.654,43.825],[5.757,43.729],[5.533,43.659],[5.173,43.739],[4.966,43.872],[4.739,43.924],[4.838,44.015],[4.707,44.104],[4.722,44.187]]]]}},{"type":"Feature","properties":{"c":"85","n":"Vendée"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-2.305,46.709],[-2.336,46.688],[-2.399,46.726],[-2.372,46.732],[-2.305,46.709]]],[[[-1.268,47.085],[-0.933,47.009],[-0.829,46.933],[-0.832,46.885],[-0.709,46.821],[-0.727,46.768],[-0.614,46.62],[-0.641,46.416],[-0.538,46.386],[-0.562,46.36],[-0.722,46.302],[-0.84,46.34],[-0.935,46.313],[-0.965,46.365],[-1.202,46.316],[-1.207,46.267],[-1.367,46.349],[-1.466,46.342],[-1.502,46.397],[-1.814,46.495],[-1.856,46.609],[-2.141,46.818],[-2.155,46.89],[-1.98,47.029],[-1.72,46.885],[-1.549,46.86],[-1.501,46.884],[-1.555,47.015],[-1.5,47.041],[-1.458,46.926],[-1.373,46.952],[-1.379,47.031],[-1.268,47.085]]],[[[-2.148,46.913],[-2.264,46.961],[-2.293,47.013],[-2.219,47.008],[-2.148,46.913]]]]}},{"type":"Feature","properties":{"c":"86","n":"Vienne"},"geometry":{"type":"Polygon","coordinates":[[[-0.102,47.065],[0.019,47.176],[0.181,47.114],[0.208,47.053],[0.298,47.054],[0.325,46.931],[0.602,46.959],[0.567,47.002],[0.693,46.974],[0.704,46.903],[0.928,46.695],[0.916,46.597],[1.108,46.532],[1.211,46.429],[1.124,46.349],[1.05,46.363],[0.988,46.28],[0.9,46.287],[0.81,46.228],[0.823,46.129],[0.606,46.077],[0.492,46.136],[0.443,46.102],[0.469,46.062],[0.413,46.049],[0.197,46.096],[0.22,46.158],[0.108,46.186],[0.175,46.332],[0.033,46.328],[-0.042,46.47],[0.023,46.615],[-0.065,46.632],[0.038,46.732],[-0.015,46.756],[-0.046,46.832],[0.026,46.853],[-0.027,46.88],[-0.038,46.989],[-0.102,47.065]]]}},{"type":"Feature","properties":{"c":"87","n":"Haute-Vienne"},"geometry":{"type":"Polygon","coordinates":[[[0.818,46.048],[0.796,46.211],[0.9,46.287],[0.988,46.28],[1.05,46.363],[1.356,46.4],[1.444,46.306],[1.375,46.215],[1.543,46.077],[1.539,45.997],[1.576,45.981],[1.53,45.932],[1.615,45.932],[1.602,45.857],[1.756,45.856],[1.881,45.798],[1.904,45.678],[1.786,45.683],[1.585,45.556],[1.481,45.566],[1.253,45.444],[1.136,45.471],[1.167,45.525],[1.08,45.534],[1.023,45.61],[0.875,45.621],[0.812,45.576],[0.752,45.618],[0.776,45.668],[0.63,45.715],[0.716,45.806],[0.772,45.788],[0.822,45.932],[0.943,45.957],[0.926,46.01],[0.818,46.048]]]}},{"type":"Feature","properties":{"c":"88","n":"Vosges"},"geometry":{"type":"Polygon","coordinates":[[[5.409,48.383],[5.856,48.507],[5.904,48.48],[5.859,48.416],[5.936,48.403],[5.96,48.351],[6.117,48.354],[6.147,48.404],[6.301,48.431],[6.584,48.417],[6.624,48.473],[6.815,48.399],[7.123,48.514],[7.079,48.351],[7.198,48.31],[6.943,47.998],[6.92,47.85],[6.824,47.813],[6.607,47.943],[6.476,47.891],[6.366,47.962],[6.168,47.952],[6.131,48.024],[5.954,47.937],[5.937,47.979],[5.885,47.926],[5.787,47.953],[5.778,48.031],[5.629,48.084],[5.719,48.213],[5.522,48.341],[5.418,48.34],[5.442,48.38],[5.409,48.383]]]}},{"type":"Feature","properties":{"c":"89","n":"Yonne"},"geometry":{"type":"Polygon","coordinates":[[[2.936,48.163],[3.044,48.272],[3.016,48.308],[3.05,48.36],[3.383,48.4],[3.499,48.369],[3.624,48.255],[3.575,48.189],[3.668,48.139],[3.74,48.17],[3.871,48.016],[3.85,47.984],[3.9,47.998],[3.902,47.939],[4.112,47.927],[4.207,47.972],[4.293,47.926],[4.261,47.844],[4.319,47.837],[4.332,47.757],[4.261,47.742],[4.249,47.659],[4.066,47.407],[4.106,47.339],[4.029,47.316],[3.944,47.38],[3.872,47.367],[3.878,47.429],[3.818,47.38],[3.58,47.465],[3.505,47.558],[3.488,47.494],[3.235,47.489],[3.102,47.588],[2.962,47.577],[2.954,47.646],[2.849,47.726],[2.857,47.761],[3.024,47.787],[3.007,47.895],[3.128,47.971],[3.029,48.133],[2.936,48.163]]]}},{"type":"Feature","properties":{"c":"90","n":"Territoire de Belfort"},"geometry":{"type":"Polygon","coordinates":[[[6.824,47.813],[7.037,47.722],[7.005,47.619],[7.086,47.593],[7.13,47.503],[6.986,47.492],[6.999,47.452],[6.941,47.433],[6.908,47.494],[6.946,47.511],[6.817,47.548],[6.757,47.724],[6.824,47.813]]]}},{"type":"Feature","properties":{"c":"91","n":"Essonne"},"geometry":{"type":"Polygon","coordinates":[[[2.227,48.776],[2.233,48.766],[2.265,48.761],[2.314,48.73],[2.321,48.749],[2.355,48.739],[2.371,48.72],[2.455,48.722],[2.504,48.735],[2.516,48.729],[2.531,48.7],[2.554,48.688],[2.572,48.692],[2.585,48.679],[2.545,48.671],[2.534,48.657],[2.526,48.613],[2.544,48.604],[2.518,48.583],[2.52,48.563],[2.5,48.525],[2.515,48.506],[2.502,48.485],[2.508,48.43],[2.527,48.416],[2.522,48.405],[2.43,48.362],[2.426,48.337],[2.403,48.321],[2.363,48.31],[2.328,48.333],[2.313,48.331],[2.295,48.308],[2.238,48.316],[2.224,48.336],[2.202,48.345],[2.181,48.312],[2.156,48.304],[2.082,48.294],[2.053,48.295],[2.044,48.286],[1.975,48.287],[1.959,48.309],[1.98,48.318],[1.97,48.34],[1.987,48.362],[1.973,48.389],[1.977,48.399],[1.926,48.413],[1.941,48.425],[1.915,48.474],[1.933,48.482],[1.946,48.516],[1.967,48.533],[1.934,48.548],[1.938,48.563],[1.979,48.554],[2.018,48.558],[2.017,48.569],[2.036,48.589],[2.035,48.603],[2.06,48.618],[2.018,48.642],[2.046,48.688],[2.082,48.685],[2.11,48.714],[2.098,48.734],[2.135,48.737],[2.151,48.754],[2.182,48.758],[2.203,48.771],[2.227,48.776]]]}},{"type":"Feature","properties":{"c":"92","n":"Hauts-de-Seine"},"geometry":{"type":"Polygon","coordinates":[[[2.291,48.951],[2.327,48.945],[2.336,48.932],[2.32,48.916],[2.32,48.9],[2.277,48.878],[2.258,48.88],[2.232,48.869],[2.224,48.854],[2.332,48.817],[2.319,48.788],[2.326,48.782],[2.309,48.755],[2.321,48.749],[2.314,48.73],[2.265,48.761],[2.233,48.766],[2.203,48.798],[2.183,48.797],[2.177,48.814],[2.152,48.817],[2.146,48.836],[2.153,48.873],[2.168,48.895],[2.269,48.947],[2.291,48.951]]]}},{"type":"Feature","properties":{"c":"93","n":"Seine-Saint-Denis"},"geometry":{"type":"Polygon","coordinates":[[[2.553,49.01],[2.58,48.992],[2.572,48.969],[2.589,48.954],[2.592,48.925],[2.587,48.894],[2.568,48.866],[2.593,48.826],[2.592,48.807],[2.534,48.845],[2.482,48.861],[2.416,48.849],[2.414,48.871],[2.385,48.902],[2.32,48.9],[2.32,48.916],[2.336,48.932],[2.327,48.945],[2.291,48.951],[2.299,48.966],[2.333,48.955],[2.344,48.968],[2.385,48.971],[2.407,48.956],[2.459,48.955],[2.467,48.964],[2.515,48.982],[2.532,49.005],[2.553,49.01]]]}},{"type":"Feature","properties":{"c":"94","n":"Val-de-Marne"},"geometry":{"type":"Polygon","coordinates":[[[2.332,48.817],[2.364,48.816],[2.401,48.829],[2.438,48.818],[2.463,48.819],[2.462,48.843],[2.416,48.849],[2.482,48.861],[2.534,48.845],[2.592,48.807],[2.607,48.774],[2.585,48.742],[2.585,48.727],[2.569,48.707],[2.572,48.692],[2.554,48.688],[2.531,48.7],[2.516,48.729],[2.504,48.735],[2.455,48.722],[2.371,48.72],[2.355,48.739],[2.309,48.755],[2.326,48.782],[2.319,48.788],[2.332,48.817]]]}},{"type":"Feature","properties":{"c":"95","n":"Val-d'Oise"},"geometry":{"type":"Polygon","coordinates":[[[2.591,49.08],[2.572,49.061],[2.588,49.05],[2.548,49.023],[2.553,49.01],[2.532,49.005],[2.515,48.982],[2.467,48.964],[2.459,48.955],[2.407,48.956],[2.385,48.971],[2.344,48.968],[2.333,48.955],[2.299,48.966],[2.291,48.951],[2.269,48.947],[2.201,48.909],[2.206,48.95],[2.177,48.954],[2.176,48.972],[2.155,48.986],[2.121,48.993],[2.127,49.01],[2.085,49.015],[2.023,48.998],[1.992,49.021],[1.938,49.022],[1.912,49.042],[1.891,49.039],[1.869,49.018],[1.851,49.033],[1.865,49.057],[1.83,49.075],[1.797,49.072],[1.794,49.058],[1.76,49.063],[1.723,49.045],[1.694,49.057],[1.674,49.078],[1.609,49.078],[1.635,49.114],[1.656,49.13],[1.674,49.21],[1.704,49.232],[1.734,49.221],[1.742,49.18],[1.755,49.175],[1.795,49.185],[1.846,49.17],[1.877,49.171],[1.885,49.163],[1.931,49.174],[1.961,49.174],[1.974,49.184],[2.001,49.176],[2.075,49.209],[2.097,49.19],[2.133,49.191],[2.182,49.174],[2.219,49.181],[2.252,49.153],[2.286,49.16],[2.311,49.186],[2.346,49.162],[2.391,49.149],[2.413,49.152],[2.472,49.135],[2.503,49.118],[2.49,49.106],[2.558,49.098],[2.591,49.08]]]}}]};
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- Apparition au défilement ---------- */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ---------- Lien actif dans le menu ---------- */
+    const links = document.querySelectorAll('nav ul a');
+    const targets = [...links].map(a => document.querySelector(a.getAttribute('href')));
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 120;
+      targets.forEach((s, i) => {
+        if (s && s.offsetTop <= y && s.offsetTop + s.offsetHeight > y) {
+          links.forEach(l => l.classList.remove('active')); links[i].classList.add('active');
+        }
+      });
+    });
+    links.forEach(a => a.addEventListener('click', () => document.querySelector('nav ul').classList.remove('open')));
+
+    /* ---------- Filtres du parcours ---------- */
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.entry').forEach(en => {
+          const show = f === 'all' || en.dataset.type === f;
+          en.classList.toggle('hidden', !show);
+          if (show) en.classList.add('visible');
+        });
+      });
+    });
+
+    /* ---------- Carte ----------
+       Le fond de carte (contours des départements) est intégré directement dans la page :
+       il ne dépend d'aucun serveur de tuiles, donc il s'affiche toujours.
+       Pour ajouter un lieu : ajoute une ligne { nom, info, coords: [lat, lon], now: true/false } */
+    const lieux = [
+      { nom: "Versailles Grand Parc", info: "Alternance SIG · Direction du Cycle de l'Eau", coords: [48.8049, 2.1204], now: true },
+      { nom: "Université Paris 8", info: "Master G2M · Saint-Denis", coords: [48.9456, 2.3632], now: true },
+      { nom: "Université Gustave Eiffel", info: "Licence Géographie · Champs-sur-Marne", coords: [48.8406, 2.5875] },
+      { nom: "Université d'Orléans", info: "L1 SVT – Chimie · Orléans", coords: [47.8445, 1.9355] },
+      { nom: "Lycée La Tour des Dames", info: "Baccalauréat · Rozay-en-Brie", coords: [48.6829, 2.9606] }
+    ];
+    const deptsMisEnAvant = ['75', '77', '78', '91', '92', '93', '94', '95', '45'];
+
+    const list = document.getElementById('place-list');
+    const items = lieux.map(l => {
+      const div = document.createElement('div');
+      div.className = 'place-item' + (l.now ? ' now' : '');
+      div.innerHTML = '<span class="dot"></span><div><b>' + l.nom + '</b><small>' + l.info + '</small></div>';
+      list.appendChild(div);
+      return div;
+    });
+
+    if (window.L) {
+      const map = L.map('map', { scrollWheelZoom: false, minZoom: 5, maxZoom: 11, zoomSnap: 0.25 });
+      map.attributionControl.setPrefix(false);
+
+      L.geoJSON(DEPARTEMENTS, {
+        style: f => {
+          const focus = deptsMisEnAvant.includes(f.properties.c);
+          return {
+            color: focus ? 'rgba(169,156,240,.7)' : 'rgba(143,178,238,.22)',
+            weight: focus ? 1.2 : 0.7,
+            fillColor: focus ? '#a99cf0' : '#8fb2ee',
+            fillOpacity: focus ? 0.14 : 0.03
+          };
+        },
+        onEachFeature: (f, layer) => {
+          layer.bindTooltip(f.properties.n + ' (' + f.properties.c + ')', { className: 'dept', sticky: true, direction: 'top' });
+          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.28 }));
+          layer.on('mouseout', () => layer.setStyle({ fillOpacity: deptsMisEnAvant.includes(f.properties.c) ? 0.14 : 0.03 }));
+        },
+        attribution: 'Contours : IGN ADMIN EXPRESS (Licence Ouverte) via <a href="https://github.com/gregoiredavid/france-geojson" target="_blank" rel="noopener">france-geojson</a>'
+      }).addTo(map);
+
+      const markers = lieux.map((l, i) => {
+        const icon = L.divIcon({ className: '', html: '<div class="pin' + (l.now ? ' now' : '') + '"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+        const m = L.marker(l.coords, { icon }).addTo(map).bindPopup('<b>' + l.nom + '</b><br>' + l.info);
+        items[i].addEventListener('click', () => { map.flyTo(l.coords, 9, { duration: 1 }); m.openPopup(); });
+        return m;
+      });
+      map.fitBounds(L.featureGroup(markers).getBounds().pad(0.35));
+    } else {
+      document.getElementById('map').innerHTML = '<p style="padding:20px;color:var(--text-soft)">La carte n\'a pas pu se charger.</p>';
+    }
+  </script>
+
+</body>
 </html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esport &amp; Culture</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Mode accessible : chargé ici (et pas en bas de page) pour s'appliquer avant l'affichage -->
+  <script src="accessibilite.js"></script>
+</head>
+<body>
+
+  <header id="haut">
+    <a class="logo" href="index.html">Runeterra</a>
+    <input type="checkbox" id="menu">
+    <label for="menu" class="bouton-menu">☰ Menu</label>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="index.html">Accueil &amp; Nations</a></li>
+        <li><a href="roles.html">Les Rôles</a></li>
+        <li><a href="types.html">Types de personnages</a></li>
+        <li><a href="esport.html" class="actif" aria-current="page">Esport &amp; Culture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="titre-page">
+      <p class="surtitre">Compétition &amp; musique</p>
+      <h1>Esport &amp; Culture</h1>
+      <p class="intro">League of Legends ne se limite pas au jeu : c'est aussi l'un des plus grands esports au monde et un univers qui s'étend à la musique et à l'animation.</p>
+    </section>
+
+    <!-- Les Worlds -->
+    <section class="accroche">
+      <img src="images/faille-invocateur.jpg" alt="Vue du dessus de la Faille de l'invocateur, la carte sur laquelle se jouent les matchs des Worlds">
+      <div>
+        <p class="surtitre">Esport</p>
+        <h2>Les Worlds, le sommet de la compétition</h2>
+        <p>Les Worlds sont le plus grand tournoi de League of Legends. Les meilleures équipes des ligues régionales (Corée, Chine, Europe, Amériques…) s'y affrontent : d'abord une phase de groupes, puis des matchs à élimination directe en trois manches gagnantes. Le vainqueur remporte la Coupe de l'Invocateur.<br> La Corée et la Chine dominent largement la compétition.
+           En 2026, Bilibili Gaming (BLG) a battu Gen.G 3-1 en finale, le 14 novembre à Brooklyn, après avoir éliminé T1 les triples champions en titre en demi-finale. C'est le premier titre mondial du club.</p>
+        <ul class="chiffres">
+          <li><strong>2011</strong>Première édition</li>
+          <li><strong>Automne</strong>Chaque année</li>
+          <li><strong>T1</strong>Équipe la plus titrée</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Les ligues -->
+    <section class="bande">
+      <h2>Les grandes ligues</h2>
+        <div class="grille g4 avec-popup">
+        <article class="carte">
+            <h3>LCK</h3>
+            <p>Corée du Sud</p>
+            <p>C'est la ligue la plus titrée de l'histoire et la référence mondiale. On y joue un style rigoureux et méthodique, où chaque erreur se paie cher. On y trouve T1, l'équipe de la légende Faker, mais aussi Gen.G et Hanwha Life. Ce sont souvent elles qu'il faut battre pour être champion du monde. </p>
+         </article>
+          <article class="carte">
+           <h3>LPL</h3>
+            <p>Chine</p>
+            <p>C'est la grande rivale de la Corée et la ligue la plus nombreuse du monde. Son style est agressif, porté sur les combats et l'action permanente. Elle a remporté plusieurs titres mondiaux, dont le dernier en date avec Bilibili Gaming (BLG) en 2026.</p>
+          </article>
+          <article class="carte">
+           <h3>LEC</h3>
+            <p>Europe</p>
+            <p>C'est la ligue européenne, qui couvre aussi le Moyen-Orient et l'Afrique du Nord. Elle est connue pour ses équipes créatives et ses stratégies parfois surprenantes. On y retrouve des noms historiques comme G2 Esports et Fnatic, ainsi que les Français de la Karmine Corp, qui ont l'un des publics les plus passionnés de la scène.</p>
+         </article>
+         <article class="carte">
+            <h3>Et d'autres</h3>
+           <p>Le reste du monde compétitif se répartit entre plusieurs ligues majeures. En Amérique du Nord, il y a la LCS, avec Cloud9 et Team Liquid. Au Brésil, il y a le CBLOL. Ces deux ligues ont retrouvé leur indépendance en 2026, après un an de fusion au sein de la LTA. La LCP regroupe l'Asie-Pacifique (Japon, Vietnam, Taïwan…). En dessous de la LEC, l'Europe compte aussi des ligues nationales qui servent de tremplin aux jeunes talents, dont la LFL, la Ligue française de League of Legends. C'est l'une des plus suivies du continent, et beaucoup de joueurs passés par la LFL ont ensuite atteint la LEC..</p>
+         </article>
+        </div>
+     <!-- <ul class="grille g4 compacte">
+        <li class="carte"><h3>LCK</h3><p>Corée du Sud</p></li>
+        <li class="carte"><h3>LPL</h3><p>Chine</p></li>
+        <li class="carte"><h3>LEC</h3><p>Europe</p></li>
+        <li class="carte"><h3>Et d'autres…</h3><p>Amériques, Asie-Pacifique…</p></li>
+      </ul>-->
+    </section>
+
+    <!-- Les groupes de musique virtuels -->
+    <section>
+      <p class="surtitre">Musique</p>
+      <h2>Les groupes virtuels</h2>
+      <p>Des champions du jeu deviennent des stars de la musique, avec de vrais titres et clips.</p>
+      <div class="grille g5 avec-popup">
+        <article class="carte">
+          <img class="photo" src="images/pentakill.jpg" alt="Les membres du groupe Pentakill devant un décor de flammes">
+          <h3>Pentakill</h3>
+          <p class="dore">2014 · Metal</p>
+          <p>C'est le plus ancien : il date de 2014. On y trouve Karthus, Mordekaiser, Sona, Yorick, Kayle et Olaf, avec une ambiance metal épique, sombre et un peu parodique. Il a sorti trois albums : Smite and Ignite, Grasp of the Undying et III: Lost Chapter. Le troisième raconte une histoire autour du groupe. Ce groupe plaît beaucoup aux fans de rock.</p>
+          <p class="petit">Karthus, Mordekaiser, Sona, Yorick…</p>
+        </article>
+        <article class="carte">
+          <img class="photo" src="images/kda.jpg" alt="Les membres du groupe K/DA : Akali, Ahri, Kai'Sa et Evelynn">
+          <h3>K/DA</h3>
+          <p class="dore">2018 · Pop et Kpop</p>
+          <p>C'est le plus célèbre. Le groupe est apparu en 2018 sur la scène des championnats du monde (les Worlds) avec POP/STARS, en réalité augmentée. Il réunit Ahri, Akali, Evelynn et Kai'Sa, avec les voix de Madison Beer, Jaira Burns et de Miyeon et Soyeon du groupe (G)I-DLE. En 2020, il est revenu avec l'EP ALL OUT (THE BADDEST, MORE, Villain). Le groupe a une image glamour de pop stars, très soignée.</p>
+          <p class="petit">Ahri, Akali, Evelynn, Kai'Sa</p>
+        </article>
+        <article class="carte">
+          <img class="photo" src="images/true-damage.jpg" alt="Les membres du groupe True Damage sur un toit, au-dessus de la ville">
+          <h3>True Damage</h3>
+          <p class="dore">2019 · Hip-hop</p>
+          <p>Il a été lancé aux Worlds 2019 à Paris avec GIANTS, joué en direct avec des hologrammes. Les membres sont Qiyana, Senna, Akali, Yasuo et Ekko. Akali fait donc partie de K/DA et de True Damage. Les voix sont notamment celles de Becky G, Keke Palmer, Soyeon et Duckwrth. Le style est plus urbain, avec une identité visuelle de street art.</p>
+          <p class="petit">Akali, Ekko, Qiyana, Senna, Yasuo</p>
+        </article>
+        <article class="carte">
+          <img class="photo" src="images/heartsteel.jpg" alt="Les six membres du groupe Heartsteel posant autour d'une voiture">
+          <h3>Heartsteel</h3>
+          <p class="dore">2023 · Boys band</p>
+          <p>C'est le plus récent : il est sorti en 2023 avec PARANOIA, chanté entre autres par Baekhyun du groupe EXO. Il réunit Ezreal, Kayn, Aphelios, Sett, Yone et K'Sante. Riot l'a présenté comme un vrai boys band, avec des comptes sur les réseaux sociaux et une histoire racontée au fil des publications.</p>
+          <p class="petit">Aphelios, Ezreal, Kayn, K'Sante, Sett, Yone</p>
+        </article>
+        <article class="carte">
+          <img class="photo" src="images/Ionic_spark.webp" alt="Les membres du groupe Ionic Spark devant un décor de rose">
+          <h3>Ionic Spark</h3>
+          <p class="dore">2026 · J-pop</p>
+          <p>C'est le petit dernier des groupes virtuels de Riot, et le premier créé pour Teamfight Tactics plutôt que pour League of Legends. Le groupe réunit quatre championnes en version chibi : Gwen au chant et à la guitare, Elise à la batterie et à la chorégraphie, Briar au rap et au clavier, et Aurora à la basse et à la composition. Le style est mignon et coloré, avec des personnages réimaginés en étudiantes et artistes.</p>
+          <p class="petit">Aurora, Briar, Elise, Gwen</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- La série Arcane -->
+    <section class="bande accroche">
+      <img src="images/arcane.jpg" alt="Visuel de la série Arcane avec Vi et Jinx au premier plan">
+      <div>
+        <h2>Au-delà du jeu : Arcane</h2>
+        <p>Arcane se passe dans l'univers de League of Legends, mais on peut la regarder sans rien connaître au jeu.
+          <br>L'histoire oppose deux villes. En haut, Piltover est riche et tournée vers le progrès. En dessous, Zaun est une ville basse, pauvre et polluée, que Piltover méprise.
+           <br>Au centre, il y a deux sœurs orphelines de Zaun, Vi et Powder. Après un cambriolage qui tourne mal, une tragédie les sépare. Vi, bagarreuse et protectrice, se retrouve en prison. Powder, fragile et inventive, est recueillie par Silco, un baron du crime qui veut l'indépendance de Zaun. Elle deviendra peu à peu Jinx.
+           <br>En parallèle, à Piltover, deux jeunes scientifiques, Jayce et Viktor, inventent l'hextech, une technologie qui mêle science et magie. Elle transforme la ville mais aggrave les inégalités avec Zaun. Caitlyn, une agente de police issue d'une famille aisée, finit par faire équipe avec Vi.
+           <br>Les tensions entre les deux villes montent jusqu'au conflit ouvert. Au fond, la série parle de famille, de loyauté et de ce que le progrès coûte à ceux qu'on laisse de côté.
+           <br>Il y a deux saisons de 9 épisodes, et l'histoire est terminée. La série a été produite par le studio français Fortiche pour Riot Games et Netflix, et elle est surtout connue pour son animation, qui ressemble à de la peinture.</p>
+        <a href="index.html#nations">Découvrir Piltover et Zaun</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="logo">Runeterra</p>
+    <p>Projet étudiant réalisé dans le cadre du cours « PW 1 Introduction à l'IA et au développement Web » – Master G2M, Université Paris 8 – LALLEMENT Quentin</p>
+    <p>Site non officiel, sans but commercial. Ce projet a été créé dans le cadre de la politique « Legal Jibber Jabber » de Riot Games, à partir d'éléments appartenant à Riot Games. Riot Games ne soutient ni ne sponsorise ce projet.</p>
+    <p>League of Legends, Runeterra, Arcane et tous les éléments associés (noms, personnages, illustrations) sont la propriété de Riot Games, Inc. Tous droits réservés à Riot Games.</p>
+    <p><a href="../../index.html#projets">← Retour au portfolio de Quentin Lallement</a></p>
+  </footer>
+  <a class="haut" href="#haut">↑ Haut de page</a>
+
+  <!-- Script : affiche le texte des cartes dans une fenêtre pop-up au clic -->
+  <script src="popup.js"></script>
+
+</body>
+</html>
