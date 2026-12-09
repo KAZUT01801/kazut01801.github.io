@@ -14,7 +14,7 @@
   <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Leaflet (carte interactive) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -24,190 +24,197 @@
        PALETTE : modifie ici pour changer toutes les couleurs
        ========================================================= */
     :root {
-      --bg: #0e1020;           /* fond de page */
-      --surface: #151829;      /* fond des blocs */
-      --surface-2: #1b1f35;    /* fond secondaire (survol, encarts) */
-      --border: #262b46;       /* bordures discrètes */
-      --border-strong: #3b4168;/* bordures au survol */
+      --bg: #0f1120;           /* fond de page */
+      --tile: #1a1d33;         /* fond des tuiles */
+      --tile-hover: #20243f;   /* tuile au survol */
+      --chip: #242845;         /* étiquettes, boutons secondaires */
+      --line: #2a2f4d;         /* traits fins */
 
-      --accent: #a99cf0;       /* lavande (couleur principale) */
-      --accent-2: #8fb2ee;     /* bleu pastel (couleur secondaire) */
-      --accent-soft: rgba(169, 156, 240, 0.12);
+      --accent: #b4a7ff;       /* lavande (couleur principale) */
+      --accent-2: #8ecbff;     /* bleu pastel (couleur secondaire) */
+      --accent-soft: rgba(180, 167, 255, 0.14);
+      --ok: #7fd3a8;           /* vert « en cours » */
 
-      --text: #e8eaf4;
-      --text-soft: #b0b5cc;
-      --muted: #7f86a3;
+      --text: #eceefa;
+      --text-soft: #a7acc8;
+      --muted: #7d83a3;
 
-      --radius: 10px;
-      --serif: "Source Serif 4", Georgia, serif;
-      --sans: "Inter", system-ui, sans-serif;
+      --r: 20px;               /* arrondi des tuiles */
+      --gap: 18px;             /* espace entre les tuiles */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; background: var(--bg); }
-    body { font-family: var(--sans); color: var(--text); background: var(--bg); line-height: 1.7; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    body { font-family: "Inter", system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.65; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
     a { color: var(--accent-2); text-decoration: none; transition: color .2s; }
     a:hover { color: var(--accent); }
-    h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
-    h3 { font-family: var(--sans); font-weight: 600; letter-spacing: -.005em; }
+    h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 
-    .container { width: min(1080px, 90%); margin: 0 auto; }
-    section { padding: 96px 0 24px; }
+    .container { width: min(1200px, 92%); margin: 0 auto; }
+    section { padding: 88px 0 8px; }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; transition: border-color .2s; }
-    .card.hover:hover { border-color: var(--border-strong); }
+    /* Tuile de base */
+    .card { background: var(--tile); border-radius: var(--r); padding: 26px; transition: background .2s, transform .2s; }
+    .card.hover:hover { background: var(--tile-hover); }
+    .label { display: inline-flex; align-items: center; gap: 8px; font-size: .76rem; font-weight: 600; color: var(--accent-2); }
+    .pill { display: inline-block; font-size: .76rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 
     /* ---------- Titres de section ---------- */
-    .section-head { margin-bottom: 36px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
-    .section-head .eyebrow { display: block; font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-    .section-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.15rem); color: var(--text); }
-    .section-head p { color: var(--text-soft); margin-top: 8px; max-width: 640px; }
+    .section-head { margin-bottom: 22px; }
+    .section-head .eyebrow { display: block; font-size: .78rem; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+    .section-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+    .section-head p { color: var(--text-soft); font-size: .95rem; margin-top: 6px; }
+    .filters { margin-bottom: 18px; }
 
     /* ---------- Navigation ---------- */
-    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(14,16,32,.94); border-bottom: 1px solid var(--border); }
-    nav .container { display: flex; align-items: center; justify-content: space-between; height: 62px; }
-    .logo { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; font-size: .98rem; }
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(15,17,32,.9); backdrop-filter: blur(10px); }
+    nav .container { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .logo { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; font-size: .95rem; }
     .logo:hover { color: var(--text); }
-    .logo .mono { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--accent); color: var(--bg); font-size: .74rem; font-weight: 700; letter-spacing: .02em; }
-    nav ul { list-style: none; display: flex; gap: 2px; align-items: center; }
-    nav ul a { display: block; padding: 7px 12px; color: var(--text-soft); font-size: .88rem; font-weight: 500; border-radius: 6px; }
-    nav ul a:hover, nav ul a.active { color: var(--text); background: var(--surface-2); }
+    .logo .mono { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #1f1840; border: 2px solid #ddd3ff; color: #ddd3ff; font-size: .7rem; font-weight: 700; }
+    nav ul { list-style: none; display: flex; gap: 4px; align-items: center; }
+    nav ul a { display: block; padding: 8px 15px; color: var(--text-soft); font-size: .88rem; font-weight: 500; border-radius: 999px; }
+    nav ul a:hover, nav ul a.active { color: var(--text); background: var(--tile); }
     .burger { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
 
     /* ---------- Boutons & étiquettes ---------- */
-    .btn { display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border-radius: 7px; font-weight: 600; font-size: .9rem; transition: background .2s, border-color .2s, color .2s; }
+    .btn { display: inline-flex; align-items: center; gap: 9px; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: .92rem; transition: background .2s, color .2s, transform .2s; }
     .btn svg { width: 17px; height: 17px; }
-    .btn.primary { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); }
-    .btn.primary:hover { background: #bcb2f5; color: var(--bg); }
-    .btn.outline { border: 1px solid var(--border-strong); color: var(--text); }
-    .btn.outline:hover { background: var(--surface-2); border-color: var(--accent); color: var(--text); }
+    .btn.primary { background: var(--accent); color: var(--bg); }
+    .btn.primary:hover { background: #c9bfff; color: var(--bg); }
+    .btn.outline { background: var(--chip); color: var(--text); }
+    .btn.outline:hover { background: #2e3356; color: var(--text); }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 4px; color: var(--text-soft); background: var(--surface-2); border: 1px solid var(--border); }
+    .tag { font-size: .76rem; font-weight: 500; padding: 5px 10px; border-radius: 8px; color: var(--text); background: var(--chip); }
 
-    /* ---------- Accueil ---------- */
-    #accueil { min-height: 92vh; display: flex; align-items: center; padding-top: 110px; padding-bottom: 40px; }
-    .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: center; }
-    .hero .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: .76rem; }
-    .hero h1 { font-size: clamp(2.6rem, 5.6vw, 3.6rem); line-height: 1.08; margin: 14px 0 12px; color: var(--text); }
-    .hero .role { font-size: 1.12rem; color: var(--accent-2); font-weight: 500; margin-bottom: 18px; }
-    .hero .lead { color: var(--text-soft); max-width: 540px; margin-bottom: 24px; }
-    .hero .tags { margin-bottom: 30px; }
-    .hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .summary { padding: 0; overflow: hidden; }
-    .summary .head { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
-    .summary .avatar { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent); font-weight: 700; font-size: 1rem; }
-    .summary .head b { display: block; font-size: .98rem; }
-    .summary .head small { color: var(--muted); font-size: .82rem; }
-    .summary .fact, .summary .status { margin-left: 26px; margin-right: 26px; }
-    .fact { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 13px 0; font-size: .9rem; border-bottom: 1px solid var(--border); }
-    .fact span:first-child { color: var(--muted); font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding-top: 3px; }
-    .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 22px; font-size: .84rem; color: var(--text-soft); }
-    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fd3a8; }
+    /* ---------- Accueil en tuiles (bento) ---------- */
+    #accueil { padding-top: 100px; }
+    .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(210px, auto); gap: var(--gap); }
+    .bento .card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .b-profile { grid-column: span 2; grid-row: span 2; padding: 34px !important; }
+    .b-profile h1 { font-size: clamp(2.3rem, 4.6vw, 3.2rem); line-height: 1.05; margin: 18px 0 14px; }
+    .b-profile .lead { color: var(--text-soft); max-width: 470px; font-size: 1rem; }
+    .b-profile .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .b-wide { grid-column: span 2; }
+    .b-fact b { display: block; font-size: 1.08rem; line-height: 1.35; }
+    .b-fact small { display: block; color: var(--text-soft); font-size: .84rem; margin-top: 4px; }
+    .label.ok { color: var(--ok); }
+    .label.ok::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .b-map { position: relative; padding: 0 !important; overflow: hidden; background: #151a33 !important; min-height: 210px; }
+    .mini-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mini-map .dep { fill: rgba(142,203,255,.05); stroke: rgba(142,203,255,.4); stroke-width: 1.1; }
+    .mini-map .dep.hi { fill: rgba(180,167,255,.2); stroke: rgba(180,167,255,.75); }
+    .mini-map .pt { fill: var(--accent-2); stroke: #fff; stroke-width: 2.5; }
+    .mini-map .pt.now { fill: var(--accent); }
+    .b-map .map-caption { position: absolute; left: 18px; bottom: 16px; font-size: .84rem; font-weight: 600; color: var(--text); background: rgba(15,17,32,.82); padding: 7px 12px; border-radius: 10px; }
+    .b-map:hover .map-caption { color: var(--accent); }
+    .b-link { color: var(--text); background: linear-gradient(160deg, #2a2456, var(--tile)) !important; }
+    .b-link:hover { color: var(--text); transform: translateY(-2px); }
+    .b-link .row-end { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .b-link b { font-size: 1.15rem; }
+    .b-link .arrow { font-size: 1.3rem; color: var(--accent); }
+    .b-project h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .b-project p { color: var(--text-soft); font-size: .9rem; }
 
     /* ---------- Compétences ---------- */
-    .skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .icon { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 18px; background: var(--accent-soft); }
-    .icon svg { width: 20px; height: 20px; stroke: var(--accent); }
-    .skill h3 { font-size: 1rem; margin-bottom: 8px; }
+    .skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+    .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 18px; background: var(--accent-soft); }
+    .icon svg { width: 21px; height: 21px; stroke: var(--accent); }
+    .skill h3 { font-size: 1.02rem; margin-bottom: 8px; }
     .skill p { font-size: .88rem; color: var(--text-soft); margin-bottom: 16px; }
-    .skill .tools { font-size: .78rem; font-weight: 600; color: var(--accent-2); padding-top: 12px; border-top: 1px solid var(--border); }
+    .skill .tools { font-size: .78rem; font-weight: 600; color: var(--accent-2); }
 
     /* ---------- Parcours ---------- */
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
-    .filters button { font-family: inherit; font-size: .84rem; font-weight: 500; padding: 7px 14px; border-radius: 6px; cursor: pointer; color: var(--text-soft); background: transparent; border: 1px solid var(--border); transition: .2s; }
-    .filters button:hover { color: var(--text); border-color: var(--border-strong); }
-    .filters button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-    .timeline { position: relative; }
-    .timeline::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: var(--border-strong); }
-    .entry { position: relative; padding-left: 34px; margin-bottom: 14px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button { font-family: inherit; font-size: .85rem; font-weight: 500; padding: 8px 15px; border-radius: 999px; cursor: pointer; color: var(--text-soft); background: var(--tile); border: none; transition: .2s; }
+    .filters button:hover { color: var(--text); background: var(--tile-hover); }
+    .filters button.on { color: var(--bg); background: var(--accent); }
+    .timeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
     .entry.hidden { display: none; }
-    .entry::before { content: ""; position: absolute; left: 0; top: 28px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border-strong); }
-    .entry.current::before { background: var(--accent); border-color: var(--accent); }
-    .entry .card { padding: 20px 24px; }
-    .entry-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .entry .card { height: 100%; }
+    .entry.current .card { box-shadow: inset 0 0 0 1px rgba(180,167,255,.35); }
+    .entry-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .badges { display: flex; gap: 6px; }
-    .badge { font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; letter-spacing: .03em; text-transform: uppercase; }
+    .badge { font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
     .badge.formation { background: var(--accent-soft); color: var(--accent); }
-    .badge.alternance { background: rgba(143,178,238,.13); color: var(--accent-2); }
-    .badge.experience { background: var(--surface-2); color: var(--text-soft); }
-    .badge.now { background: rgba(127,211,168,.14); color: #7fd3a8; }
+    .badge.alternance { background: rgba(142,203,255,.14); color: var(--accent-2); }
+    .badge.experience { background: var(--chip); color: var(--text-soft); }
+    .badge.now { background: rgba(127,211,168,.15); color: var(--ok); }
     .date { font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .entry h3 { font-size: 1.02rem; }
+    .entry h3 { font-size: 1.04rem; }
     .entry .place { font-size: .87rem; color: var(--accent-2); margin: 2px 0 10px; }
     .entry ul { list-style: none; }
     .entry li { position: relative; padding-left: 14px; font-size: .9rem; color: var(--text-soft); margin-bottom: 4px; }
-    .entry li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+    .entry li::before { content: ""; position: absolute; left: 0; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 
     /* ---------- Projets ---------- */
-    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
     .project { display: flex; flex-direction: column; }
     .project-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
     .project-top .icon { margin: 0; }
-    .context { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; text-align: right; line-height: 1.5; }
+    .context { font-size: .74rem; font-weight: 600; color: var(--muted); text-align: right; line-height: 1.5; }
     .context b { display: block; color: var(--accent); font-weight: 600; }
-    .project h3 { font-size: 1.06rem; margin-bottom: 10px; }
+    .project h3 { font-size: 1.08rem; margin-bottom: 10px; }
     .project p { font-size: .9rem; color: var(--text-soft); margin-bottom: 18px; flex: 1; }
-
     .project-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center; }
     .project-body { display: flex; flex-direction: column; }
     .project-link { align-self: flex-start; margin-top: 18px; }
-    .legal { font-size: .74rem !important; color: var(--muted) !important; margin: 18px 0 0 !important; flex: none !important; line-height: 1.55; padding-top: 14px; border-top: 1px solid var(--border); }
+    .legal { font-size: .74rem !important; color: var(--muted) !important; margin: 18px 0 0 !important; flex: none !important; line-height: 1.55; padding-top: 14px; border-top: 1px solid var(--line); }
 
     /* Aperçu cliquable du site (fenêtre de navigateur) */
-    .preview { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b0d18; box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: border-color .25s, transform .25s; }
-    .preview:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .browser-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
-    .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
-    .browser-bar em { margin-left: 10px; flex: 1; font-style: normal; font-size: .7rem; color: var(--muted); background: var(--bg); border-radius: 4px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #0b0d18; transition: transform .25s; }
+    .preview:hover { transform: translateY(-2px); }
+    .browser-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--chip); }
+    .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3f63; }
+    .browser-bar em { margin-left: 10px; flex: 1; font-style: normal; font-size: .7rem; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .preview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: filter .25s; }
-    .preview-cta { position: absolute; left: 50%; top: calc(50% + 15px); transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 7px; background: var(--accent); color: var(--bg); font-weight: 600; font-size: .9rem; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+    .preview-cta { position: absolute; left: 50%; top: calc(50% + 15px); transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 600; font-size: .9rem; opacity: 0; transition: opacity .25s; white-space: nowrap; }
     .preview:hover img, .preview:focus-visible img { filter: brightness(.45); }
     .preview:hover .preview-cta, .preview:focus-visible .preview-cta { opacity: 1; }
     @media (hover: none) { .preview-cta { opacity: 1; top: auto; bottom: 14px; transform: translateX(-50%); } }
 
     /* ---------- Carte ---------- */
-    .map-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; }
+    .map-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: var(--gap); }
     .map-card { padding: 0; overflow: hidden; display: flex; }
-    #map { flex: 1; min-height: 460px; width: 100%; background: #12152a; }
-    .leaflet-container { font-family: var(--sans); background: #12152a; }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-2); color: var(--text); border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: none; }
+    #map { flex: 1; min-height: 460px; width: 100%; background: #151a33; }
+    .leaflet-container { font-family: "Inter", sans-serif; background: #151a33; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--chip); color: var(--text); border-radius: 12px; box-shadow: none; }
     .leaflet-popup-content { margin: 12px 16px; font-size: .86rem; }
     .leaflet-popup-content b { color: var(--accent); }
-    .leaflet-tooltip.dept { background: var(--bg); color: var(--text-soft); border: 1px solid var(--border-strong); box-shadow: none; font-size: .76rem; }
+    .leaflet-tooltip.dept { background: var(--bg); color: var(--text-soft); border: none; border-radius: 8px; box-shadow: none; font-size: .76rem; }
     .leaflet-tooltip.dept::before { display: none; }
-    .leaflet-control-attribution { background: rgba(14,16,32,.85) !important; color: var(--muted) !important; font-size: .66rem; }
+    .leaflet-control-attribution { background: rgba(15,17,32,.85) !important; color: var(--muted) !important; font-size: .66rem; }
     .leaflet-control-attribution a { color: var(--accent-2) !important; }
-    .leaflet-bar a { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .leaflet-bar a:hover { background: var(--border); color: var(--text); }
-    .pin { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-2); border: 2px solid #fff; }
+    .leaflet-bar { border: none !important; border-radius: 10px !important; overflow: hidden; }
+    .leaflet-bar a { background: var(--chip); color: var(--text); border-color: var(--line); }
+    .leaflet-bar a:hover { background: #2e3356; color: var(--text); }
+    .pin { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-2); border: 2.5px solid #fff; }
     .pin.now { background: var(--accent); }
-    .places h3 { font-size: .98rem; margin-bottom: 6px; }
-    .places .legend { display: flex; gap: 16px; font-size: .78rem; color: var(--muted); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .places h3 { font-size: 1rem; margin-bottom: 8px; }
+    .places .legend { display: flex; gap: 16px; font-size: .78rem; color: var(--muted); margin-bottom: 12px; }
     .places .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .places .legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); }
     .places .legend i.now { background: var(--accent); }
-    .place-item { display: flex; gap: 12px; padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background .2s; }
-    .place-item:hover { background: var(--surface-2); }
+    .place-item { display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: background .2s; }
+    .place-item:hover { background: var(--chip); }
     .place-item .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; background: var(--accent-2); }
     .place-item.now .dot { background: var(--accent); }
     .place-item b { display: block; font-size: .9rem; font-weight: 600; }
     .place-item small { color: var(--muted); font-size: .8rem; }
 
     /* ---------- Langues, outils, intérêts ---------- */
-    .extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .extras h3 { font-size: .98rem; margin-bottom: 12px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .89rem; }
+    .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+    .extras h3 { font-size: 1rem; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .89rem; }
     .row:last-child { border: none; }
     .row span:last-child { color: var(--muted); text-align: right; }
     .interest { margin-bottom: 12px; }
-    .interest b { display: block; font-size: .9rem; font-weight: 600; color: var(--text); }
+    .interest b { display: block; font-size: .9rem; font-weight: 600; }
     .interest p { font-size: .85rem; color: var(--text-soft); }
 
     /* ---------- Pied de page ---------- */
-    footer { margin-top: 80px; padding: 44px 0 40px; border-top: 1px solid var(--border); }
-    footer .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
-    footer .btn { margin: 0; }
+    footer { margin-top: 70px; padding: 0 0 40px; }
+    footer .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; background: var(--tile); border-radius: var(--r); padding: 22px 26px; }
     footer small { color: var(--muted); font-size: .82rem; }
 
     /* ---------- Apparition au défilement ---------- */
@@ -220,19 +227,22 @@
     }
 
     /* ---------- Responsive ---------- */
-    @media (max-width: 960px) {
-      .hero, .map-layout, .project-wide { grid-template-columns: 1fr; }
-      .skills { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 1000px) {
+      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-layout, .project-wide { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .extras { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 720px) {
-      nav ul { display: none; position: absolute; top: 62px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--bg); padding: 10px 5%; border-bottom: 1px solid var(--border); }
+      nav ul { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: var(--bg); padding: 10px 4%; }
       nav ul.open { display: flex; }
       .burger { display: block; }
-      .skills, .projects, .extras { grid-template-columns: 1fr; }
-      .fact { grid-template-columns: 1fr; gap: 0; }
+      .bento, .skills, .projects, .extras, .timeline { grid-template-columns: 1fr; }
+      .b-profile, .b-wide { grid-column: auto; grid-row: auto; }
+      .bento { grid-auto-rows: auto; }
+      .b-map { min-height: 230px; }
       #map { min-height: 360px; }
-      section { padding-top: 80px; }
+      section { padding-top: 72px; }
       .card { padding: 22px; }
       footer .container { flex-direction: column; text-align: center; }
     }
@@ -243,7 +253,7 @@
   <!-- ===================== NAVIGATION ===================== -->
   <nav>
     <div class="container">
-      <a href="#accueil" class="logo"><span class="mono">QL</span>Quentin Lallement</a>
+      <a href="#accueil" class="logo"><span class="mono">QL</span>quentinlallement.fr</a>
       <button class="burger" aria-label="Menu" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
       <ul>
         <li><a href="#accueil">Profil</a></li>
@@ -257,43 +267,60 @@
 
   <!-- ===================== ACCUEIL ===================== -->
   <section id="accueil">
-    <div class="container hero">
-      <div class="reveal">
-        <span class="eyebrow">Géomatique · SIG · Cartographie</span>
-        <h1>Quentin Lallement</h1>
-        <div class="role">Étudiant en Master Géomatique &amp; alternant SIG</div>
-        <p class="lead">
-          En Master G2M à l'Université Paris 8 et en alternance à la Direction du Cycle de l'Eau de
-          Versailles Grand Parc, je travaille sur les données des réseaux d'assainissement et sur
-          la production de cartes au service de la décision.
-        </p>
-        <div class="tags">
-          <span class="tag">QGIS</span>
-          <span class="tag">KIS (Altereo)</span>
-          <span class="tag">Adobe Illustrator</span>
-          <span class="tag">Analyse spatiale</span>
-          <span class="tag">Réseaux d'assainissement</span>
+    <!-- Accueil en tuiles : chaque tuile est un bloc "card" dans la grille "bento" -->
+    <div class="container bento">
+      <div class="card b-profile reveal">
+        <div>
+          <span class="pill">Géomatique · SIG · Cartographie</span>
+          <h1>Quentin Lallement</h1>
+          <p class="lead">Étudiant en Master G2M à l'Université Paris 8 et alternant SIG à la Direction du Cycle de l'Eau de Versailles Grand Parc. Je travaille sur les données des réseaux d'assainissement et sur des cartes au service de la décision.</p>
         </div>
         <div class="btns">
           <a href="#projets" class="btn primary">Voir mes projets</a>
-          <a href="https://www.linkedin.com/in/quentin-lallement-27ab472b3/" target="_blank" rel="noopener" class="btn outline">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-            LinkedIn
-          </a>
+          <a href="https://www.linkedin.com/in/quentin-lallement-27ab472b3/" target="_blank" rel="noopener" class="btn outline"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
         </div>
       </div>
 
-      <div class="card summary reveal">
-        <div class="head">
-          <div class="avatar">QL</div>
-          <div><b>En bref</b><small>Île-de-France</small></div>
-        </div>
-        <div class="fact"><span>Formation</span><span>Master 1 G2M – Géomatique, géodécisionnel, géomarketing et multimédia · Université Paris 8</span></div>
-        <div class="fact"><span>Alternance</span><span>Alternant SIG · Direction du Cycle de l'Eau, Communauté d'agglomération Versailles Grand Parc</span></div>
-        <div class="fact"><span>Domaines</span><span>Analyse spatiale, cartographie thématique, données des réseaux</span></div>
-        <div class="fact"><span>Langues</span><span>Français (natif) · Anglais B1</span></div>
-        <div class="status">Alternance 2026 – 2027 en cours</div>
+      <div class="card b-fact reveal">
+        <span class="label ok">Actuellement</span>
+        <div><b>Alternant SIG</b><small>Direction du Cycle de l'Eau · Versailles Grand Parc</small></div>
       </div>
+
+      <div class="card b-fact reveal">
+        <span class="label">Formation</span>
+        <div><b>Master 1 G2M</b><small>Université Paris 8 · 2026–2027</small></div>
+      </div>
+
+      <a href="#carte" class="card b-wide b-map reveal" aria-label="Aller à la carte des repères géographiques">
+          <svg class="mini-map" viewBox="0 0 560 300" role="img" aria-label="Carte de l'Île-de-France avec Versailles et Saint-Denis">
+            <path class="dep" d="M266.4 108.5 L273.7 109.9 L273.9 115.7 L269.9 116.0 L264.0 113.3 L258.1 116.4 L253.0 116.2 L235.8 107.3 L237.1 103.6 L241.2 101.0 L244.3 101.5 L251.1 96.2 L261.5 95.7 L266.1 103.2 L266.4 108.5Z"/>
+            <path class="dep" d="M291.2 146.4 L290.7 142.8 L293.3 137.9 L293.3 134.3 L296.8 126.6 L294.4 118.6 L294.6 114.0 L290.6 104.4 L293.6 97.6 L294.4 90.1 L293.9 83.1 L291.2 79.5 L292.5 73.9 L288.2 69.6 L287.4 66.5 L293.8 59.9 L291.2 57.3 L294.2 52.7 L300.9 45.9 L307.3 50.0 L312.7 56.1 L320.2 57.3 L325.4 53.9 L326.2 50.3 L334.7 51.5 L336.4 55.1 L342.6 53.4 L343.8 51.5 L355.4 53.9 L360.8 49.8 L367.0 51.3 L370.8 43.5 L385.6 47.9 L383.9 52.0 L388.3 57.3 L386.1 67.9 L399.5 78.8 L402.0 87.0 L407.9 84.3 L409.2 91.1 L411.9 94.0 L417.6 90.6 L420.3 98.8 L419.9 102.2 L423.8 104.9 L431.3 106.8 L432.7 110.9 L436.6 107.7 L436.6 114.3 L428.1 117.4 L429.9 123.7 L424.5 124.2 L422.4 130.2 L427.8 130.7 L430.0 135.5 L434.2 135.3 L433.2 142.8 L434.0 147.8 L429.6 153.1 L432.6 155.8 L441.7 158.2 L442.0 160.6 L447.9 163.8 L439.6 167.4 L438.6 171.0 L433.5 175.8 L435.8 181.9 L432.4 185.3 L426.7 184.5 L423.8 186.0 L428.6 193.2 L421.1 197.6 L424.0 204.3 L421.8 211.1 L426.5 213.7 L425.4 219.3 L420.3 216.9 L417.8 218.3 L417.5 223.6 L404.3 222.2 L399.8 225.3 L396.4 224.1 L391.5 225.6 L381.6 223.4 L375.1 227.0 L367.3 226.5 L365.2 231.4 L366.0 234.0 L361.9 239.1 L366.4 247.8 L360.2 263.2 L355.2 263.7 L354.7 266.6 L349.0 270.2 L349.2 274.1 L338.3 275.8 L330.9 282.1 L327.2 279.4 L327.4 272.9 L318.1 274.8 L320.4 278.2 L314.8 280.4 L312.7 283.3 L305.7 284.0 L302.0 279.9 L296.2 281.8 L291.1 279.4 L285.8 279.7 L283.3 282.8 L278.2 282.8 L273.4 280.4 L277.1 273.6 L280.7 275.8 L281.2 269.3 L283.4 266.4 L280.9 258.9 L274.8 251.9 L272.3 253.1 L267.7 250.7 L267.2 241.3 L264.3 236.0 L268.0 232.1 L268.6 226.1 L283.3 215.7 L284.1 213.0 L281.0 209.6 L280.1 196.4 L282.1 191.3 L279.8 186.7 L282.9 177.5 L282.6 172.7 L286.8 167.6 L283.9 165.5 L285.2 154.8 L286.9 151.4 L293.3 149.5 L291.2 146.4Z"/>
+            <path class="dep hi" d="M232.2 94.0 L226.9 97.4 L224.5 102.7 L223.4 111.6 L224.4 116.2 L228.3 116.9 L229.3 121.0 L232.5 120.8 L236.3 126.1 L232.5 127.3 L229.1 130.4 L224.2 131.4 L221.7 135.5 L215.8 136.2 L217.7 141.1 L213.2 148.1 L207.5 147.3 L203.0 158.5 L209.7 164.2 L205.7 167.9 L205.9 171.2 L202.9 176.1 L203.0 178.7 L196.8 179.7 L190.3 177.5 L189.7 181.1 L194.9 184.8 L191.6 188.9 L189.5 197.1 L186.6 199.0 L187.7 202.9 L185.2 207.2 L179.8 207.2 L175.5 205.0 L173.4 200.5 L168.8 199.3 L164.7 190.6 L164.5 186.0 L166.3 179.7 L162.8 176.1 L153.8 173.9 L152.7 172.2 L154.8 165.2 L147.0 165.2 L144.8 159.4 L137.0 153.6 L138.4 147.1 L133.3 144.0 L140.6 132.9 L134.6 126.6 L132.7 122.5 L135.1 116.7 L132.8 109.7 L133.6 107.0 L127.9 102.9 L130.1 100.5 L126.8 94.5 L126.8 90.8 L121.7 89.4 L120.1 76.8 L116.9 77.1 L116.9 67.9 L113.9 65.7 L112.1 61.1 L114.4 56.8 L118.2 59.5 L126.6 54.6 L129.6 55.1 L136.8 51.5 L137.9 53.2 L148.3 53.2 L151.5 58.3 L156.1 61.1 L162.0 56.8 L167.4 58.0 L167.8 54.6 L173.1 53.9 L178.7 58.3 L176.4 64.0 L179.3 67.7 L182.8 62.6 L186.2 61.9 L190.3 66.7 L198.9 66.9 L203.8 72.5 L213.7 68.4 L220.4 69.6 L219.4 73.7 L224.8 75.4 L228.2 78.8 L228.3 83.1 L233.0 84.1 L232.2 94.0Z"/>
+            <path class="dep" d="M236.3 126.1 L237.3 128.5 L242.4 129.7 L250.2 137.2 L251.3 132.6 L256.7 135.0 L259.2 139.6 L272.6 139.1 L280.4 136.0 L282.3 137.4 L284.7 144.4 L288.4 147.3 L291.2 146.4 L293.3 149.5 L286.9 151.4 L285.2 154.8 L283.9 165.5 L286.8 167.6 L282.6 172.7 L282.9 177.5 L279.8 186.7 L282.1 191.3 L280.1 196.4 L281.0 209.6 L284.1 213.0 L283.3 215.7 L268.6 226.1 L268.0 232.1 L264.3 236.0 L258.0 238.6 L252.4 233.1 L250.0 233.5 L247.1 239.1 L238.1 237.2 L235.8 232.3 L232.3 230.2 L229.0 238.1 L225.0 240.1 L213.2 242.5 L208.6 242.2 L207.2 244.4 L196.2 244.2 L193.6 238.9 L197.0 236.7 L195.4 231.4 L198.1 226.1 L195.9 219.5 L196.5 217.1 L188.4 213.7 L190.8 210.8 L186.6 199.0 L189.5 197.1 L191.6 188.9 L194.9 184.8 L189.7 181.1 L190.3 177.5 L196.8 179.7 L203.0 178.7 L202.9 176.1 L205.9 171.2 L205.7 167.9 L209.7 164.2 L203.0 158.5 L207.5 147.3 L213.2 148.1 L217.7 141.1 L215.8 136.2 L221.7 135.5 L224.2 131.4 L229.1 130.4 L232.5 127.3 L236.3 126.1Z"/>
+            <path class="dep" d="M246.5 83.8 L252.2 85.3 L253.7 88.4 L251.1 92.3 L251.1 96.2 L244.3 101.5 L241.2 101.0 L237.1 103.6 L235.8 107.3 L253.0 116.2 L250.9 123.2 L252.1 124.6 L249.4 131.2 L251.3 132.6 L250.2 137.2 L242.4 129.7 L237.3 128.5 L232.5 120.8 L229.3 121.0 L228.3 116.9 L224.4 116.2 L223.4 111.6 L224.5 102.7 L226.9 97.4 L243.0 84.8 L246.5 83.8Z"/>
+            <path class="dep hi" d="M288.2 69.6 L292.5 73.9 L291.2 79.5 L293.9 83.1 L294.4 90.1 L293.6 97.6 L290.6 104.4 L294.6 114.0 L294.4 118.6 L285.2 109.4 L276.9 105.6 L266.4 108.5 L266.1 103.2 L261.5 95.7 L251.1 96.2 L251.1 92.3 L253.7 88.4 L252.2 85.3 L246.5 83.8 L247.8 80.2 L253.2 82.9 L254.9 79.7 L261.5 79.0 L265.0 82.6 L273.2 82.9 L274.5 80.7 L282.1 76.4 L284.9 70.8 L288.2 69.6Z"/>
+            <path class="dep" d="M253.0 116.2 L258.1 116.4 L264.0 113.3 L269.9 116.0 L273.9 115.7 L273.7 109.9 L266.4 108.5 L276.9 105.6 L285.2 109.4 L294.4 118.6 L296.8 126.6 L293.3 134.3 L293.3 137.9 L290.7 142.8 L291.2 146.4 L288.4 147.3 L284.7 144.4 L282.3 137.4 L280.4 136.0 L272.6 139.1 L259.2 139.6 L256.7 135.0 L249.4 131.2 L252.1 124.6 L250.9 123.2 L253.0 116.2Z"/>
+            <path class="dep" d="M294.2 52.7 L291.2 57.3 L293.8 59.9 L287.4 66.5 L288.2 69.6 L284.9 70.8 L282.1 76.4 L274.5 80.7 L273.2 82.9 L265.0 82.6 L261.5 79.0 L254.9 79.7 L253.2 82.9 L247.8 80.2 L246.5 83.8 L243.0 84.8 L232.2 94.0 L233.0 84.1 L228.3 83.1 L228.2 78.8 L224.8 75.4 L219.4 73.7 L220.4 69.6 L213.7 68.4 L203.8 72.5 L198.9 66.9 L190.3 66.7 L186.2 61.9 L182.8 62.6 L179.3 67.7 L176.4 64.0 L178.7 58.3 L173.1 53.9 L167.8 54.6 L167.4 58.0 L162.0 56.8 L156.1 61.1 L151.5 58.3 L148.3 53.2 L137.9 53.2 L142.1 44.5 L145.4 40.6 L148.3 21.3 L153.0 16.0 L157.8 18.7 L159.1 28.6 L161.2 29.8 L167.5 27.3 L175.6 31.0 L180.6 30.7 L181.9 32.7 L189.2 30.0 L194.0 30.0 L196.0 27.6 L200.3 29.5 L212.1 21.6 L215.6 26.1 L221.3 25.9 L229.1 30.0 L235.0 28.3 L240.3 35.1 L245.7 33.4 L249.7 27.1 L255.2 32.9 L262.4 36.0 L265.9 35.3 L275.3 39.4 L280.2 43.5 L278.2 46.4 L289.0 48.4 L294.2 52.7Z"/>
+            <circle class="pt now" cx="219.3" cy="119.1" r="7"/>
+            <circle class="pt" cx="258.0" cy="85.1" r="7"/>
+          </svg>
+        <span class="map-caption">Repères · Versailles, Saint-Denis →</span>
+      </a>
+
+      <div class="card reveal">
+        <span class="label">Outils</span>
+        <div class="tags"><span class="tag">QGIS</span><span class="tag">KIS (Altereo)</span><span class="tag">Illustrator</span><span class="tag">HTML / CSS</span><span class="tag">Excel</span></div>
+      </div>
+
+      <a href="#projets" class="card hover b-wide b-project reveal" style="color: var(--text)">
+        <span class="label" style="color: var(--accent)">Projet · Mémoire de Master</span>
+        <div><h3>ITV et priorisation de la réhabilitation des réseaux</h3><p>Hiérarchiser les besoins de réhabilitation des réseaux d'assainissement à partir des inspections télévisées.</p></div>
+      </a>
+
+      <a href="projets/runeterra/index.html" target="_blank" rel="noopener" class="card b-link reveal">
+        <span class="label" style="color: var(--accent)">Projet web · PW 1</span>
+        <div class="row-end"><b>Runeterra</b><span class="arrow">↗</span></div>
+      </a>
     </div>
   </section>
 
@@ -651,9 +678,9 @@
         style: f => {
           const focus = deptsMisEnAvant.includes(f.properties.c);
           return {
-            color: focus ? 'rgba(169,156,240,.7)' : 'rgba(143,178,238,.22)',
+            color: focus ? 'rgba(180,167,255,.75)' : 'rgba(142,203,255,.25)',
             weight: focus ? 1.2 : 0.7,
-            fillColor: focus ? '#a99cf0' : '#8fb2ee',
+            fillColor: focus ? '#b4a7ff' : '#8ecbff',
             fillOpacity: focus ? 0.14 : 0.03
           };
         },
