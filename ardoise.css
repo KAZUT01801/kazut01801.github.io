@@ -1,0 +1,93 @@
+/* =========================================================
+   THÈME « ARDOISE & PÊCHE » pour quentinlallement.fr
+   À charger APRÈS le <style> de index.html :
+   <link rel="stylesheet" href="ardoise.css">
+   Ce fichier ne fait que remplacer des couleurs et quelques
+   réglages : le HTML du site ne change pas.
+   ========================================================= */
+
+/* ---------- 1. Palette : modifie ici pour changer les couleurs ---------- */
+:root {
+  --bg: #1e2328;           /* fond de page (ardoise) */
+  --tile: #282e35;         /* fond des tuiles */
+  --tile-hover: #2f363e;   /* tuile au survol */
+  --chip: #323941;         /* étiquettes, boutons secondaires */
+  --line: #3a424b;         /* traits fins */
+  --map-bg: #232a31;       /* fond des cartes */
+
+  --accent: #f2b48c;       /* pêche (couleur principale) */
+  --accent-2: #9dc0de;     /* bleu doux (couleur secondaire) */
+  --accent-soft: rgba(242, 180, 140, 0.14);
+  --ok: #7fd3a8;           /* vert « en cours » */
+
+  --text: #f2f2f0;
+  --text-soft: #b3bac2;
+  --muted: #8f98a3;
+  --title: #e4e6e8;        /* couleur du nom en haut de page */
+}
+
+/* ---------- 2. Couleurs écrites en dur dans le CSS d'origine ---------- */
+nav { background: rgba(30, 35, 40, .92); border-bottom: 1px solid #2c333a; }
+.logo .mono { background: transparent; border-color: var(--accent); color: var(--accent); }
+.btn.primary:hover { background: #f6c6a6; }
+.btn.outline:hover { background: #3c444d; }
+
+.b-map { background: var(--map-bg) !important; }
+.mini-map .dep { fill: rgba(255, 255, 255, .03); stroke: #5a6470; }
+.mini-map .dep.hi { fill: rgba(242, 180, 140, .16); stroke: var(--accent); }
+.b-map .map-caption { background: rgba(30, 35, 40, .85); }
+.b-link { background: linear-gradient(160deg, #3b322c, var(--tile)) !important; }
+
+.entry.current .card { box-shadow: inset 0 0 0 1px rgba(242, 180, 140, .35); }
+.badge.alternance { background: rgba(157, 192, 222, .14); }
+
+.preview { background: #16191d; }
+.browser-bar i { background: #4a525c; }
+
+#map, .leaflet-container { background: var(--map-bg); }
+.leaflet-control-attribution { background: rgba(30, 35, 40, .85) !important; }
+.leaflet-bar a:hover { background: #3c444d; }
+
+/* ---------- 3. Haut de page : nom centré et plus discret ---------- */
+#accueil { padding-top: 64px; }
+
+/* La tuile de profil devient une bande centrée, sans fond, sur toute la largeur */
+.bento .b-profile {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  position: relative;
+  background: transparent;
+  padding: 72px 0 64px !important;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+}
+/* Cercle fin derrière le nom */
+.bento .b-profile::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  pointer-events: none;
+}
+.bento .b-profile > * { position: relative; }
+.b-profile h1 {
+  font-size: clamp(2.4rem, 5vw, 3.75rem);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  color: var(--title);
+  margin: 18px 0 16px;
+}
+.b-profile .lead { max-width: 620px; margin: 0 auto; font-size: 1.1rem; }
+.b-profile .btns { justify-content: center; }
+
+/* ---------- 4. Petits écrans ---------- */
+@media (max-width: 720px) {
+  .bento .b-profile { padding: 48px 0 40px !important; }
+  .bento .b-profile::before { width: 300px; height: 300px; }
+}
